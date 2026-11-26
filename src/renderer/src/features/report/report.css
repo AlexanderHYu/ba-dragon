@@ -651,3 +651,97 @@
 .rp-group td:first-child > svg ~ .rp-loadout {
   padding-left: 20px;
 }
+
+/* ---------- 胜率曲线（龙蛆分 3.0） ---------- */
+.wp-box {
+  position: relative;
+}
+.wp-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.wp-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.wp-mid {
+  stroke: var(--line-hi);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.wp-ax {
+  fill: var(--dim);
+  font-size: 10px;
+  font-family: var(--mono, monospace);
+}
+.wp-lab {
+  fill: var(--dim);
+  font-size: 11px;
+}
+.wp-a {
+  fill: var(--t0-tint-2);
+}
+.wp-b {
+  fill: var(--t1-tint-2);
+}
+.wp-line {
+  fill: none;
+  stroke: var(--text-hi);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.wp-ev {
+  stroke: var(--bg);
+  stroke-width: 2;
+  cursor: help;
+}
+.wp-ev.t0 {
+  fill: var(--t0);
+}
+.wp-ev.t1 {
+  fill: var(--t1);
+}
+.wp-cross {
+  stroke: var(--dim);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.wp-tip {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  background: var(--bg-3);
+  border: 1px solid var(--line-hi);
+  color: var(--text-hi);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.wp-events {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.wp-events li {
+  padding: 2px 0;
+}
+.wp-events .m {
+  display: inline-block;
+  width: 44px;
+  color: var(--dim);
+  font-family: var(--mono, monospace);
+}
+.wp-events .t0 {
+  color: var(--text-hi);
+  border-left: 3px solid var(--t0);
+  padding-left: 4px;
+}
+.wp-events .t1 {
+  color: var(--text-hi);
+  border-left: 3px solid var(--t1);
+  padding-left: 4px;
+}

@@ -279,3 +279,50 @@
   color: var(--text-hi);
   text-decoration: underline;
 }
+
+/* ---------- 龙蛆分 3.0：平均 Rating、完整数据、旧版、风格 ---------- */
+.pd-v3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 12px;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.pd-v3 > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pd-v3 span {
+  color: var(--dim);
+  font-size: 11px;
+}
+.pd-v3 b {
+  color: var(--text-hi);
+  font-size: 16px;
+}
+.pd-v3 small {
+  color: var(--faint);
+  font-size: 11px;
+}
+.pd-v3 .pd-v3-style {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.pd-v3 .pd-v3-style span {
+  display: flex;
+  flex-direction: column;
+}
+.pd-v3 .pd-v3-style em {
+  font-style: normal;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.pd-v3 .pd-v3-style em b {
+  font-size: 13px;
+}

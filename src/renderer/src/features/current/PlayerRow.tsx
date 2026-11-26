@@ -80,7 +80,17 @@ export default function PlayerRow({
       }
       title="单击查看详情，右键查看更多操作"
     >
-      <div className="score" style={{ color: scoreColor(score, d?.tier) }}>
+      <div
+        className="score"
+        style={{ color: scoreColor(score, d?.tier) }}
+        title={
+          d?.v3
+            ? `龙蛆分 ${d.value.toFixed(1)}（旧版 ${d.v3.legacy.value.toFixed(1)}）
+平均 Rating ${d.v3.avgRating.toFixed(2)}
+完整数据 ${d.v3.fullCount} / ${d.rows.length} 局`
+            : undefined
+        }
+      >
         {d && <Mark tier={d.tier} />}
         {score != null ? score.toFixed(1) : card.dragonState === 'loading' ? <span className="spin" /> : '—'}
         {!d && card.dragonState === 'done' && <small>无排位</small>}

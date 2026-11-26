@@ -4,7 +4,8 @@
 import { useEffect, useState } from 'react'
 import { IconAlertTriangle, IconCopy, IconExternalLink, IconRefresh } from '@tabler/icons-react'
 import type { Bond, PlayerCard } from '@shared/ipc'
-import { MODEL, to10, type DragonRow } from '@shared/dragon'
+import { MODEL, to10, markOfRating, type DragonRow, type StyleKey } from '@shared/dragon'
+import { STYLE_NAME, fmtRating } from '../../components/rating'
 import { goodBad, scoreColor } from '../../components/scoreColor'
 import Mark from '../../components/Mark'
 import Ico from '../../components/Icon'
@@ -104,6 +105,45 @@ export default function PlayerDetail({
                 </small>
               </span>
             </div>
+
+            {d.v3 && (
+              <div className="pd-v3">
+                <div>
+                  <span>平均 Rating</span>
+                  <b className="mono">{fmtRating(d.v3.avgRating)}</b>
+                  <small>不看 ELO，1.00 是平均</small>
+                </div>
+                <div>
+                  <span>完整数据</span>
+                  <b className="mono">
+                    {d.v3.fullCount} / {d.rows.length}
+                  </b>
+                  <small>其余局按列表数据估算</small>
+                </div>
+                <div>
+                  <span>旧版龙蛆分</span>
+                  <b className="mono">{d.v3.legacy.value.toFixed(1)}</b>
+                  <small>{TIER_LABEL[d.v3.legacy.tier] || d.v3.legacy.tier}</small>
+                </div>
+                <div className="pd-v3-style">
+                  <span>
+                    风格（按完整数据）
+                    <small>
+                      {d.v3.styleSource === 'recent' ? '档案来自最近的完整局' : d.v3.styleSource === 'career' ? '档案来自生涯兵种花费' : '没有兵种数据，按全体平均'}
+                    </small>
+                  </span>
+                  {Object.keys(d.v3.byStyle).length ? (
+                    (Object.entries(d.v3.byStyle) as [StyleKey, { n: number; avg: number }][]).map(([k, v]) => (
+                      <em key={k}>
+                        {STYLE_NAME[k]} <b className="mono">{fmtRating(v.avg)}</b>（{v.n} 局）
+                      </em>
+                    ))
+                  ) : (
+                    <em className="dim">还没有完整数据</em>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* 同分段位置刻度：五段分档 + 可能范围 + 指针 */}
             <div className="pd-scale-cap">同分段、同兵种构成的玩家里的位置</div>
@@ -358,7 +398,8 @@ export default function PlayerDetail({
           <table className="t dg-rows">
             <thead>
               <tr>
-                <th>单场</th>
+                <th title="不看 ELO 的单局 Rating；「估」表示没有单局数据，按列表数据估算">Rating</th>
+                <th title="旧版的单局龙蛆分（和同分段比）">旧版</th>
                 <th>结果</th>
                 <th>地图</th>
                 <th>时长</th>
@@ -374,10 +415,18 @@ export default function PlayerDetail({
               {d.rows.map((r: DragonRow) => (
                 <tr key={r.fid}>
                   <td>
-                    <span className="pd-score">
-                      <Mark tier={r.mark} />
-                      <span style={{ color: scoreColor(r.score, r.mark) }}>{r.score.toFixed(1)}</span>
-                    </span>
+                    {r.rating != null ? (
+                      <span className="pd-score" title={r.style ? STYLE_NAME[r.style] : undefined}>
+                        <Mark tier={markOfRating(r.rating)} />
+                        <span style={{ color: scoreColor(r.rating, markOfRating(r.rating)) }}>{fmtRating(r.rating)}</span>
+                        {!r.full && <small className="faint"> 估</small>}
+                      </span>
+                    ) : (
+                      <span className="faint">—</span>
+                    )}
+                  </td>
+                  <td>
+                    <span className="pd-score dim">{r.score.toFixed(1)}</span>
                   </td>
                   <td>
                     {r.won == null ? (

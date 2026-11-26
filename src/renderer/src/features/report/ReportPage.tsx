@@ -15,6 +15,8 @@ import { useStore } from '../../store'
 import { TITLE_NAME } from '../../components/titleNames'
 import Player, { type PlayerApi } from '../replay/Player'
 import { KIND, MomentFilter, MomentList, momentsFor } from './Moments'
+import WinProb from './WinProb'
+import { fmtRating, ratingTip } from '../../components/rating'
 import './report.css'
 
 /** 兵种颜色：避开蓝、红、金（那三种分别是 A 队、B 队、龙） */
@@ -280,9 +282,9 @@ const CMP_ROWS: [string, keyof ReportTeam][] = [
   ['缴获敌方补给', 'supplyCaptured']
 ]
 
-/** 一队的平均单局龙区分，没算出来的人不算 */
-function avgScore(r: MatchReport, t: number): number | null {
-  const s = r.players.filter((p) => p.team === t && p.score != null).map((p) => p.score as number)
+/** 一队的平均单局 Rating（3.0），没算出来的人不算 */
+function avgRating(r: MatchReport, t: number): number | null {
+  const s = r.players.filter((p) => p.team === t && p.rating != null).map((p) => p.rating as number)
   return s.length ? s.reduce((a, b) => a + b, 0) / s.length : null
 }
 
@@ -290,9 +292,9 @@ function avgScore(r: MatchReport, t: number): number | null {
 function FaceOff({ r }: { r: MatchReport }): React.JSX.Element {
   const [A, B] = r.teams
   const side = (T: ReportTeam): React.JSX.Element => {
-    const s = avgScore(r, T.team)
+    const s = avgRating(r, T.team)
     const kv: [string, React.ReactNode][] = [
-      ['平均龙蛆分', s == null ? '—' : s.toFixed(1)],
+      ['平均 Rating', fmtRating(s)],
       ['平均 ELO', T.avgElo ?? '—'],
       ['ELO 变化', T.eloDelta == null ? '—' : <span className={signCls(T.eloDelta)}>{signed(T.eloDelta, String)}</span>],
       ['摧毁', num(T.D)]
@@ -387,6 +389,7 @@ function Overview({
   return (
     <>
       <FaceOff r={r} />
+      <WinProb r={r} />
       <div className="card mo-card">
         <h2>
           关键时刻
@@ -471,18 +474,18 @@ function Overview({
 // ---------- 玩家 ----------
 const PCOLS: [keyof ReportPlayer, string, (p: ReportPlayer) => React.ReactNode, string?][] = [
   [
-    'score',
-    '龙蛆',
+    'rating',
+    'Rating',
     (p) =>
-      p.mark ? (
-        <span className="rp-dg">
-          <Mark tier={p.mark} />
-          <b style={{ color: scoreColor(p.score, p.mark) }}>{p.score != null ? p.score.toFixed(1) : '—'}</b>
+      p.ratingMark ? (
+        <span className="rp-dg" title={ratingTip(p)}>
+          <Mark tier={p.ratingMark} />
+          <b style={{ color: scoreColor(p.rating, p.ratingMark) }}>{fmtRating(p.rating)}</b>
         </span>
       ) : (
         '—'
       ),
-    '与同分段、同兵种构成的玩家相比，本局的表现评分'
+    '本局表现：不看 ELO，和本局兵种构成相同的玩家比，1.00 是平均。前 20% 标龙，后 20% 标蛆。鼠标停在分数上看分项'
   ],
   [
     'name',
@@ -627,7 +630,7 @@ function Players({ r }: { r: MatchReport }): React.JSX.Element {
               <Fac f={T.faction} />
               <Result won={T.won} />
               <span className="grow" />
-              {avgScore(r, t) != null && <span className="sub mono">平均龙蛆分 {avgScore(r, t)?.toFixed(1)}</span>}
+              {avgRating(r, t) != null && <span className="sub mono">平均 Rating {fmtRating(avgRating(r, t))}</span>}
             </h2>
             <div className="rp-scroll">
               <table className="t rp-wide rp-ptable">

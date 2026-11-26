@@ -206,11 +206,11 @@ export default function Archive({ onOpen }: { onOpen: (fid: string) => void }): 
                           )}
                         </td>
                         <td>
-                          {m.mine?.score != null ? (
-                            <span className="ar-score">
-                              <Mark tier={m.mine.mark} />
-                              <span style={{ color: scoreColor(m.mine.score, m.mine.mark) }}>
-                                {m.mine.score.toFixed(1)}
+                          {m.mine?.rating != null ? (
+                            <span className="ar-score" title={m.mine.score != null ? `旧版龙蛆分 ${m.mine.score.toFixed(1)}` : undefined}>
+                              <Mark tier={m.mine.ratingMark} />
+                              <span style={{ color: scoreColor(m.mine.rating, m.mine.ratingMark) }}>
+                                {m.mine.rating.toFixed(2)}
                               </span>
                             </span>
                           ) : (
@@ -293,8 +293,8 @@ function Summary({ list }: { list: ArchiveItem[] }): React.JSX.Element | null {
   // list 是按时间倒序的：前面的是最近的
   const recent = mine.filter((m) => m.mine?.won != null).slice(0, RECENT)
   const wins = recent.filter((m) => m.mine?.won).length
-  const scored = mine.filter((m) => m.mine?.score != null).slice(0, RECENT)
-  const avg = scored.length ? scored.reduce((a, m) => a + (m.mine?.score as number), 0) / scored.length : null
+  const scored = mine.filter((m) => m.mine?.rating != null).slice(0, RECENT)
+  const avg = scored.length ? scored.reduce((a, m) => a + (m.mine?.rating as number), 0) / scored.length : null
   const rated = mine.filter((m) => m.mine?.eloAfter != null && m.mine?.eloBefore != null)
   const eloNow = rated[0]?.mine?.eloAfter ?? null
   const eloDelta = rated
@@ -303,7 +303,7 @@ function Summary({ list }: { list: ArchiveItem[] }): React.JSX.Element | null {
   const marks = { dragon: 0, min: 0, qu: 0 }
   const titles: Record<string, number> = {}
   for (const m of mine) {
-    const k = m.mine?.mark as keyof typeof marks
+    const k = m.mine?.ratingMark as keyof typeof marks
     if (k in marks) marks[k]++
     for (const t of m.mine?.titles || []) titles[t] = (titles[t] || 0) + 1
   }
@@ -324,9 +324,9 @@ function Summary({ list }: { list: ArchiveItem[] }): React.JSX.Element | null {
         </div>
       </div>
       <div>
-        <span>近 {scored.length} 局平均单局分</span>
-        <b>{avg == null ? '—' : avg.toFixed(1)}</b>
-        <small>每局的龙蛆分取平均</small>
+        <span>近 {scored.length} 局平均 Rating</span>
+        <b>{avg == null ? '—' : avg.toFixed(2)}</b>
+        <small>不看 ELO，1.00 是平均</small>
       </div>
       <div>
         <span>当前 ELO</span>
