@@ -30,6 +30,11 @@ export default function WinProb({ r }: { r: MatchReport }): React.JSX.Element | 
     return s + `H${x(tMax)}V${y(0.5)}Z`
   }
   const name = new Map(r.players.map((p) => [p.id, p.name]))
+  // 下面的文字列表只列影响最大的 5 次（图上的圆点全部保留，悬停看详情）
+  const top = [...wp.events]
+    .sort((a, b) => Math.abs(b.after - b.before) - Math.abs(a.after - a.before))
+    .slice(0, 5)
+    .sort((a, b) => a.t - b.t)
   const unitName = (id: number): string => (MODEL.units[String(id)] && MODEL.units[String(id)][2]) || '单位#' + id
   const ticks = [0, 0.25, 0.5, 0.75, 1]
   const minTicks: number[] = []
@@ -94,9 +99,9 @@ export default function WinProb({ r }: { r: MatchReport }): React.JSX.Element | 
           </div>
         )}
       </div>
-      {!!wp.events.length && (
+      {!!top.length && (
         <ul className="wp-events">
-          {wp.events.map((e, i) => (
+          {top.map((e, i) => (
             <li key={i}>
               <span className="m">{e.t.toFixed(1)}′</span>
               <span className={'t' + e.team}>{name.get(e.pid) || e.pid}</span> 损失 {unitName(e.unitId)}（{Math.round(e.value)} 分），A 队胜率{' '}

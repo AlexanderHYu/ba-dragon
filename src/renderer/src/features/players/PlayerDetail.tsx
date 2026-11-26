@@ -153,7 +153,7 @@ export default function PlayerDetail({
               <span>伤害交换比</span>
             </div>
             {d?.v3 && (
-              <div>
+              <div className="kv-wide">
                 <b className="rt" style={{ color: ratingColor(d.v3.avgRating) }}>
                   {fmtRating(d.v3.avgRating)}
                 </b>

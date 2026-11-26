@@ -280,6 +280,11 @@
   text-decoration: underline;
 }
 
+/* 统计格子里的平均 Rating 占一整行，格子数是单数时不留空格 */
+.kv > .kv-wide {
+  grid-column: 1 / -1;
+}
+
 /* ---------- 最近对局标题里的 Rating：完整数据局数、各风格 ---------- */
 .pd-rt-sub {
   display: inline-flex;
