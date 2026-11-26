@@ -16,6 +16,9 @@ import { num, type MatchEntry, type MatchInfo, type PlayerData } from '../types/
 import { FRONT, MODEL, ROLE_KEYS, type Norm, type RoleKey, type RoleShare, type Roles } from './model'
 import { defaultRoles, rolesFromCareer, rolesFromUnits, type UnitMap } from './roles'
 import { awardTitles, type Title } from './titles'
+import type { StyleKey, SubKey } from './rating/model3'
+import { markOfRating, rateFromRaw, rawSubs, styleOf, type RawSubs } from './rating/rating'
+import type { SwingEvent } from './rating/swing'
 import type { CategoryPreference, HighlightUnit } from '../types/batrace'
 
 // 接口是 protobuf 转 JSON，值为 0 的字段会被省略 —— TeamId 缺失 = 队伍 A(0)，
@@ -402,6 +405,10 @@ export interface DragonRow extends Omit<MatchFeatures, 'x' | 'S' | 'E' | 'eloN' 
   score: number
   mark: Mark
   map?: string
+  /** 3.0：这一局的 Rating；full = 用完整单局数据算的（否则是简版估计） */
+  rating?: number
+  full?: boolean
+  style?: StyleKey | null
 }
 export interface DragonScore {
   stbid: string
@@ -423,6 +430,8 @@ export interface DragonScore {
   }
   reasons: DragonReason[]
   rows: DragonRow[]
+  /** 3.0 的附加信息（computeDragon3 才有） */
+  v3?: import('./rating/dragon3').Dragon3Extra
   error?: undefined
 }
 
@@ -551,12 +560,25 @@ export interface ReviewPlayer {
   kd: number
   contrib: number | null
   obj: number | null
+  /** 3.0：单局 Rating（不看 ELO，按本局兵种构成调整），1.00 = 平均 */
+  rating: number
+  /** Rating 在全体单局里的百分位 0~1 */
+  ratingPct: number
+  /** 3.0 的龙 / 蛆 / 泯（按 Rating） */
+  ratingMark: Mark
+  /** 各分项的标准分（和本局构成相同的人比，0 = 普通） */
+  ratingZ: Partial<Record<SubKey, number>>
+  ratingRaw: RawSubs
+  /** 本局风格；没有单位数据时为 null */
+  style: StyleKey | null
 }
 export interface MatchReview {
   fid: string
   winnerTeam: number | null
   rated: boolean
   players: ReviewPlayer[]
+  /** 3.0：A 队胜率曲线和摆动最大的几次阵亡；没有单位时间数据时为 null */
+  swing: { start: number; curve: { t: number; p: number }[]; events: SwingEvent[] } | null
 }
 
 /**
@@ -603,6 +625,10 @@ export function analyzeMatch(
   if (opts.trade !== false) {
     for (const p of Object.values(mi.Data || {})) trade.set(String(p.Id), tradeMult(p, rolesOf(p), opts.unitMap))
   }
+  // 3.0 Rating：不看 ELO；掉线的人按最后一次出兵估离开时刻
+  const durMin = num(mi.TotalPlayTimeInSec) / 60
+  const leaveAt = new Map([...absence].map(([id, a]) => [id, (1 - a) * durMin] as const))
+  const rs = rawSubs(mi, { winnerTeam, inactive, leaveAt, trade, unitMap: opts.unitMap })
   const players: ReviewPlayer[] = []
   for (const p of Object.values(mi.Data || {})) {
     const tid = teamOf(p)
@@ -613,6 +639,9 @@ export function analyzeMatch(
     // 龙/区/泯：和同角色构成、同分段的玩家比（这里才考虑 ELO）
     const s = scoreMatch(f, roles, 'match')
     const a = aw[String(p.Id)]
+    const fromUnits = !!rolesFromUnits(p, opts.unitMap)
+    const raw3 = rs.raw[String(p.Id)]
+    const r3 = rateFromRaw(raw3, roles)
     players.push({
       id: String(p.Id),
       name: p.Name || '',
@@ -633,8 +662,15 @@ export function analyzeMatch(
       parts: s.parts,
       kd: f.kd,
       contrib: f.contrib,
-      obj: f.obj
+      obj: f.obj,
+      rating: Math.round(r3.rating * 100) / 100,
+      ratingPct: r3.pct,
+      ratingMark: markOfRating(r3.rating),
+      ratingZ: r3.z,
+      ratingRaw: raw3,
+      style: fromUnits ? styleOf(roles) : null
     })
   }
-  return { fid: String(fid), winnerTeam, rated: players.some((p) => p.rated), players }
+  const swing = rs.swing ? { start: rs.swing.start, curve: rs.swing.curve, events: rs.swing.events } : null
+  return { fid: String(fid), winnerTeam, rated: players.some((p) => p.rated), players, swing }
 }

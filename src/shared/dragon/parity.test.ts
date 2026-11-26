@@ -61,8 +61,10 @@ describe.runIf(ready)('和 4.0.x 老版对拍', () => {
 
   // v1.0.8 起故意和老版分开：K/D 按兵种加权（关掉 trade 就对得上）、称号阈值重新校准且每人最多两个。
   // 所以这里关掉加权、去掉称号再比，称号只比原始指标（最后一条）
+  // 2.5 起加了 3.0 的 Rating 和战局摆动，老版没有，也不参与比较
+  const NEW_KEYS = new Set(['titles', 'rating', 'ratingPct', 'ratingMark', 'ratingZ', 'ratingRaw', 'style', 'swing'])
   const noTitles = (v: unknown): unknown =>
-    JSON.parse(JSON.stringify(v, (k, x) => (k === 'titles' ? undefined : x)))
+    JSON.parse(JSON.stringify(v, (k, x) => (NEW_KEYS.has(k) ? undefined : x)))
   // v1.0.9 起胜负项不计分，百分位表和卡尔曼参数跟着重新拟合过。对拍时临时换回老版的这几项参数，
   // 这样其余流程（特征、标准化、掉线判定、复盘页的每个数字）仍然逐个对得上
   const oldModel = JSON.parse(readFileSync(join(LEGACY, 'src', 'dragonModel.json'), 'utf8')) as typeof MODEL
