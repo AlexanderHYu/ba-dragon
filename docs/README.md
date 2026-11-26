@@ -8,10 +8,12 @@
 | --- | --- | --- |
 | [README](../README.md) | 项目简介、功能、下载、开发命令 | 现行 |
 | [使用说明](../使用说明.md) | 各功能怎么用 | 现行 |
-| [algorithm.md](algorithm.md) | 龙区分和单局称号的算法 | 现行 |
+| [algorithm.md](algorithm.md) | 龙区分和单局称号的算法 | 称号现行；龙区分在 2.5 测试版里作为旧版对比 |
 | [game-db.md](game-db.md) | 游戏数据解包、配装计算器的公式和依据 | 现行 |
 | [rating-design.md](rating-design.md) | 龙区分和称号的设计取舍、拟合数据 | 历史记录：4.0.x 时期写的，代码路径和命令指向旧仓库 |
 | [rewrite-plan.md](rewrite-plan.md) | 从 4.0.x 重写的方案 | 历史记录，不代表现状 |
+| [龙蛆分 3.0 设计](superpowers/specs/2026-11-26-rating-3.0-design.md) | 单局 Rating、龙蛆分 3.0、战局摆动、大数据库方案 | 2.5 测试版 |
+| [龙蛆分 3.0 实施计划](superpowers/plans/2026-11-26-rating3-alpha.md) | 2.5.0-alpha 的任务拆分 | 2.5 测试版 |
 
 版本变化记录在 [GitHub Releases](https://github.com/AlexanderHYu/ba-dragon/releases)。
 
@@ -57,6 +59,7 @@ vendor/       FFmpeg（下载得到，不进仓库）
 | 对局 | `matchImport.ts` | 按对局 ID 拉取单局数据并入库 |
 | | `matchSync.ts` | 每小时同步本机账号的最近对局 |
 | | `analytics.ts` | 单位效能统计 |
+| | `sampleStore.ts` | 本地存着原始数据的对局，补拉别人的对局（龙蛆分 3.0 用） |
 | 录像 | `replays.ts` | 决定何时开始、停止录制，保存和命名文件 |
 | | `recorder.ts` | FFmpeg 采集、硬件编码、合成 MP4 |
 | | `audioLoopback.ts` | 系统声音和麦克风采集 |
@@ -78,6 +81,7 @@ vendor/       FFmpeg（下载得到，不进仓库）
 | `dragon/titles.ts` | 单局称号 |
 | `dragon/roles.ts` | 玩家的兵种构成 |
 | `dragon/model.json` | 拟合得到的模型参数 |
+| `dragon/rating/` | 龙蛆分 3.0：胜率模型、战局摆动、单局 Rating、简版、玩家龙蛆分，参数在 `rating3.json` |
 | `match/report.ts` | 整理单局复盘数据 |
 | `combat/model.ts` | 配装计算器：命中、穿深、伤害、压制模拟 |
 | `game/data.json` | 自带的单位和配装数据（导出生成） |
@@ -132,7 +136,7 @@ data.unity3d → unityfs + gameDb + combatBuild → combat.json → combat/model
 数据目录是 `%APPDATA%\broken-arrow-log-assistant`：
 
 - `settings.json`：设置，和 4.0.x 共用同一个文件。
-- `dragon.sqlite`：本地库，表有 `meta`、`match`、`match_player`、`match_unit`、`player`、`encounter`、`elo_snapshot`、`card`、`api_cache`。
+- `dragon.sqlite`：本地库，表有 `meta`、`match`、`match_player`、`match_unit`、`player`、`encounter`、`elo_snapshot`、`card`、`api_cache`、`sample_match`（补拉的别人的对局）。
 - `replays/`：默认录像目录，可以在设置里修改。
 
 ## 脚本和工具
@@ -145,6 +149,7 @@ data.unity3d → unityfs + gameDb + combatBuild → combat.json → combat/model
 | `scripts/fit-outcome.ts` | 重新拟合百分位表和卡尔曼参数 |
 | `scripts/fit-trade.ts` | 计算兵种交换加权系数 |
 | `scripts/fit-titles.ts` | 校准称号阈值 |
+| `scripts/fit-rating3.ts` | 拟合龙蛆分 3.0 的参数（`rating3.json`） |
 | `tools/il2cpp-peek.py` | 查看游戏方法的机器码 |
 | `native/wasapi-loopback.cs` | 声音采集程序的源码 |
 

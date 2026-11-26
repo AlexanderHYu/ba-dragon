@@ -23,7 +23,9 @@ npm run export-gamedata -- --key <密钥>
 
 ## 龙蛆分和称号
 
-- 两套分开：龙蛆分衡量玩家在同分段、同兵种构成里的强弱；称号只看这一局的实际作用，不考虑 ELO。
+- 三套分开（2.5 起）：单局 Rating 不看 ELO，和本局兵种构成相同的人比；龙蛆分 = Rating 减去同分段处境下的预期，再汇总最近 20 场；称号只看这一局的实际数字，不看 ELO、不按兵种调整。设计见 `docs/superpowers/specs/2026-11-26-rating-3.0-design.md`。
+- 兵种调整按局做：用这一局实际出的兵，不用生涯构成给人贴标签。
+- `src/shared/dragon/rating/rating3.json` 由 `scripts/fit-rating3.ts` 生成，不要手改。
 - 改了评分规则要提高 `src/main/services/matchImport.ts` 的 `SCORE_VERSION`，让已入库的对局重新计算。
 - K/D 和摧毁贡献按兵种加权是有意的取舍。不要用加权后的 K/D 重新拟合各角色的基准，否则会抵消加权效果。
 - 称号不加权，因为说明里引用的是原始数字。每人最多 2 个称号，出现率不要调得太低。
