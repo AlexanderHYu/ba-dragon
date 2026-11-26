@@ -60,9 +60,10 @@
   --r-heli: #c08bb0;
   --r-jet: #9aa3ad;
 
-  /* 单局 Rating：高绿、低红（龙蛆分用金 / 白，两者分开） */
-  --rt-hi: #6cc070;
-  --rt-lo: #ef5f5f;
+  /* 单局 Rating：高绿、低红（龙蛆分用金 / 白，两者分开）。
+     绿比红亮，红绿色弱的人也能按明暗分开（dataviz 校验：色弱模拟下 ΔE 13） */
+  --rt-hi: #33e36f;
+  --rt-lo: #ff3d3d;
 
   --video-bg: #050605;
   color-scheme: dark;
@@ -119,8 +120,8 @@
   --r-heli: #a76c97;
   --r-jet: #7f8994;
 
-  --rt-hi: #2e7d32;
-  --rt-lo: #c62828;
+  --rt-hi: #0f9e3c;
+  --rt-lo: #b80d0d;
 
   --video-bg: #0b0c0b;
   color-scheme: light;
@@ -1366,5 +1367,5 @@ pre.log {
 /* 单局 Rating 的数字 */
 .rt {
   font-family: var(--mono, monospace);
-  font-weight: 600;
+  font-weight: 700;
 }
