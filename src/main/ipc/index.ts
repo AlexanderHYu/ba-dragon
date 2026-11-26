@@ -148,12 +148,14 @@ export function registerIpc(s: Services): void {
             name: string
             score: number | null
             mark: string | null
+            rating: number | null
+            rating_mark: string | null
             team: number
             elo_before: number | null
             elo_after: number | null
             titles: string | null
           }>(
-            'SELECT name, score, mark, team, elo_before, elo_after, titles FROM match_player WHERE fid = ? AND pid IN (' +
+            'SELECT name, score, mark, rating, rating_mark, team, elo_before, elo_after, titles FROM match_player WHERE fid = ? AND pid IN (' +
               [...localIds].map(() => '?').join(',') +
               ') LIMIT 1',
             [r.fid, ...localIds]
@@ -174,6 +176,8 @@ export function registerIpc(s: Services): void {
               eloAfter: mineRow.elo_after,
               score: mineRow.score,
               mark: mineRow.mark,
+              rating: mineRow.rating ?? null,
+              ratingMark: mineRow.rating_mark ?? null,
               team: mineRow.team ?? null,
               titles: parseTitles(mineRow.titles)
             }

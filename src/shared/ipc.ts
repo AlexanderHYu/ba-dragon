@@ -135,6 +135,8 @@ export interface Settings {
   theme: 'dark' | 'light' | string
   banCheckOnStart: boolean
   matchSyncEnabled: boolean
+  /** 查名单时每人补拉最近 3 局的单局数据，让龙蛆分用上完整版 Rating */
+  sampleFullMatches: boolean
   replayEnabled: boolean
   [k: string]: unknown
 }
@@ -159,7 +161,7 @@ export interface AppStatus {
 export interface QueryState {
   fid: string | null
   /** 名单查询进度：第几个/共几个，两轮分别统计 */
-  pass: 1 | 2 | null
+  pass: 1 | 2 | 3 | null
   done: number
   total: number
   prev: boolean
@@ -183,6 +185,9 @@ export interface ArchiveItem {
     eloAfter: number | null
     score: number | null
     mark: string | null
+    /** 3.0：单局 Rating 和按 Rating 判的龙 / 蛆 / 泯（2.5 之前入库、还没重算的局为 null） */
+    rating: number | null
+    ratingMark: string | null
     /** 这局在哪队（0 = A，1 = B） */
     team: number | null
     /** 这局拿到的称号 id（最多 2 个） */

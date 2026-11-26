@@ -1,10 +1,11 @@
 // 玩家卡片：粗查（/api/analysis/player）和龙区分（/api/players/matches）合并成一个东西。
 // 4.0.x 分成两个按钮、两个窗口，实测只差一个请求，合并后开局一次算好、点开直接看存档。
-import { computeDragonScore, type DragonScore } from '@shared/dragon'
+import { computeDragon3, type DragonScore } from '@shared/dragon'
 import type { PlayerCard, PlayerInfo } from '@shared/ipc'
 import type { AnalysisPlayer } from './batrace'
 import type { BatraceClient } from './batrace'
 import type { Db } from './db'
+import { sampleMatch, storedRaw } from './sampleStore'
 
 // 地图 ID → 名字：接口里没有地图表，只能从玩家分析的 mapPerformance 里见一个记一个。
 // 记进本地库，下次启动直接有，不然复盘页开头几次只能显示「地图#20」。
@@ -177,15 +178,20 @@ export class PlayerService {
     return card
   }
 
-  /** 第二轮：龙区分（再 1 次请求；角色构成用第一轮已经缓存的分析） */
+  /**
+   * 第二轮：龙蛆分 3.0（再 1 次请求；角色构成用第一轮已经缓存的分析）。
+   * 最近 20 场里本地存着单局数据的（自己的对局、补拉过的）用完整版 Rating，其余用简版。
+   */
   async loadDragon(card: PlayerCard, force?: boolean): Promise<PlayerCard> {
     card.dragonState = 'loading'
     try {
       const analysis = this.client.peek<AnalysisPlayer>('analysis:' + card.id, 6 * 3600 * 1000)
       const res = await this.client.playerMatchesPage(card.id, 20, force)
-      const r = computeDragonScore({
+      const matches = res?.matches || []
+      const r = computeDragon3({
         stbid: card.id,
-        matches: res?.matches || [],
+        matches,
+        full: storedRaw(this.db, matches.map((m) => String(m.matchId ?? ''))),
         categoryPreferences: analysis?.categoryPreferences,
         highlightUnits: analysis?.highlightUnits
       })
@@ -204,6 +210,23 @@ export class PlayerService {
       card.error = String((e as Error)?.message || e)
     }
     return card
+  }
+
+  /**
+   * 第三轮：补拉最近 max 局的单局数据（本地已有的跳过），拿到后重算龙蛆分（不再发列表请求，走缓存）。
+   * 主要用途是得到这个人最近的风格档案。被防火墙拦截（BlockedError）时往上抛，调用方停掉这一轮。
+   * @returns 新拉到的局数
+   */
+  async loadSamples(card: PlayerCard, max = 3): Promise<number> {
+    const d = card.dragon
+    if (!d || 'error' in d || !d.rows?.length) return 0
+    let got = 0
+    for (const row of d.rows.slice(0, max)) {
+      if (row.full || !row.fid) continue
+      if (await sampleMatch(this.client, this.db, row.fid)) got++
+    }
+    if (got) await this.loadDragon(card)
+    return got
   }
 
   /** 单个玩家：两步一起（搜索页点进来的走这个） */

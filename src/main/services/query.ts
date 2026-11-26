@@ -1,10 +1,12 @@
 // ================= 对局名单查询 =================
 // 进对局就把名单里每个人都算好，分两轮：
 //   第一轮：10 个人的基础档案（约 12 秒，列表先填满 ELO/胜率/偏好兵种）
-//   第二轮：回头补龙区分（再约 12 秒，分数陆续亮起来）
+//   第二轮：回头补龙蛆分（再约 12 秒，分数陆续出来）
+//   第三轮：每人补拉最近 3 局的单局数据，拿到后重算龙蛆分（设置里可以关；被防火墙拦截就停）
 // 先查敌方那一队。算好的卡片存进本地库，点开就是读存档，不再发请求。
 import type { PlayerCard, QueryState } from '@shared/ipc'
 import type { LogPlayer } from '@shared/log'
+import { BlockedError } from './batrace'
 import type { PlayerService } from './players'
 
 /** 机器人、观战、空 ID：不查 */
@@ -22,7 +24,9 @@ export class QueryService {
 
   constructor(
     private players: PlayerService,
-    private emit: { state: (s: QueryState) => void; card: (c: PlayerCard) => void }
+    private emit: { state: (s: QueryState) => void; card: (c: PlayerCard) => void },
+    /** 要不要做第三轮补拉 */
+    private sampleFull: () => boolean = () => false
   ) {}
 
   current(): QueryState {
@@ -90,6 +94,25 @@ export class QueryService {
         this.state.done++
         this.emit.card({ ...card })
         this.emit.state(this.current())
+      }
+      // 第三轮：补拉单局数据（每人最多 3 局）
+      if (this.sampleFull()) {
+        this.state.pass = 3
+        this.state.done = 0
+        this.emit.state(this.current())
+        for (const card of cards) {
+          if (this.cancelled) return
+          try {
+            if (await this.players.loadSamples(card)) {
+              this.players.saveCard(card, fid)
+              this.emit.card({ ...card })
+            }
+          } catch (e) {
+            if (e instanceof BlockedError) break
+          }
+          this.state.done++
+          this.emit.state(this.current())
+        }
       }
       this.state.pass = null
       this.emit.state(this.current())

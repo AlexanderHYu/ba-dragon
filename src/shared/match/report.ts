@@ -87,6 +87,13 @@ export interface ReportPlayer {
   eloAfter: number | null
   score: number | null
   mark: Mark | null
+  /** 3.0：单局 Rating（不看 ELO）、百分位、龙 / 蛆 / 泯、各分项标准分和原始值、本局风格 */
+  rating: number | null
+  ratingPct: number | null
+  ratingMark: Mark | null
+  ratingZ: ReviewPlayer['ratingZ'] | null
+  ratingRaw: ReviewPlayer['ratingRaw'] | null
+  style: ReviewPlayer['style']
   titles: Title[]
   afk: boolean
   parts: ReviewPlayer['parts'] | null
@@ -192,6 +199,8 @@ export interface MatchReport {
   insights: Insight[]
   /** 关键时刻：高光、犯罪、大量阵亡、侦察（全部；本局要点只挑最重要的几条，见 topMoments） */
   moments: Moment[]
+  /** 3.0：按兵力损失估计的 A 队胜率曲线、摆动最大的几次阵亡；没有单位时间数据时为 null */
+  winProb: MatchReview['swing']
 }
 
 interface UnitAgg {
@@ -457,6 +466,12 @@ export function buildMatchReport(mi: MatchInfo, opts: ReportOpts): MatchReport {
       eloAfter: hasRating(p) ? r2(p.NewRating as number) : null,
       score: rv?.score ?? null,
       mark: rv?.mark || null,
+      rating: rv?.rating ?? null,
+      ratingPct: rv?.ratingPct ?? null,
+      ratingMark: rv?.ratingMark || null,
+      ratingZ: rv?.ratingZ || null,
+      ratingRaw: rv?.ratingRaw || null,
+      style: rv?.style ?? null,
       titles: rv?.titles || [],
       afk: !!rv?.afk,
       parts: rv?.parts || null,
@@ -587,7 +602,8 @@ export function buildMatchReport(mi: MatchInfo, opts: ReportOpts): MatchReport {
     priced,
     timeline: { minutes, spawn: timeline.map((t) => t.spawn), loss: timeline.map((t) => t.loss), field, events },
     insights: [],
-    moments: findMoments(sorties, dur, opts.moments)
+    moments: findMoments(sorties, dur, opts.moments),
+    winProb: review.swing || null
   }
   report.insights = insights(report)
   return report

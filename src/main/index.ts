@@ -214,10 +214,14 @@ function startServices(): Services {
   setTimeout(() => void updater.check(), 8000)
   setInterval(() => void updater.check(), 6 * 3600 * 1000)
   const players = new PlayerService(client, db)
-  const query = new QueryService(players, {
-    state: (s) => send('query:state', s),
-    card: (c) => send('query:card', c)
-  })
+  const query = new QueryService(
+    players,
+    {
+      state: (s) => send('query:state', s),
+      card: (c) => send('query:card', c)
+    },
+    () => config.get('sampleFullMatches') !== false
+  )
 
   const session = (): SessionState => ({ snapshot: parser.snapshot(), watcher: watcher.state() })
 

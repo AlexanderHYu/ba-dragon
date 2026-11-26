@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS match_player (
 );
 CREATE INDEX IF NOT EXISTS ix_mp_pid ON match_player (pid);
 
+-- 为了算玩家龙蛆分补拉的别人的对局（每人最近 3 局）：只存原始数据，不进对局档案和单位效能统计
+CREATE TABLE IF NOT EXISTS sample_match (fid TEXT PRIMARY KEY, raw TEXT, fetched_at INTEGER);
+
 -- 每局每人每个单位型号：配装原样存着，将来拿到配装名字直接能用
 CREATE TABLE IF NOT EXISTS match_unit (
   fid TEXT, pid TEXT, unit_id INTEGER, options TEXT,
@@ -84,6 +87,10 @@ export class Db {
       const s = stmt.trim()
       if (s) this.db.run(s)
     }
+    // 2.5 加的列：3.0 的单局 Rating 和按 Rating 判的龙 / 蛆 / 泯（score、mark 留着旧版的）
+    const cols = new Set(this.all<{ name: string }>('PRAGMA table_info(match_player)').map((c) => c.name))
+    if (!cols.has('rating')) this.db.run('ALTER TABLE match_player ADD COLUMN rating REAL')
+    if (!cols.has('rating_mark')) this.db.run('ALTER TABLE match_player ADD COLUMN rating_mark TEXT')
   }
 
   close(): void {
