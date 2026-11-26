@@ -33,6 +33,7 @@ export interface Bond {
   lastSeen: number | null
   names: string[]
   banned: boolean
+  /** 本地库里他各局的平均单局 Rating（2.5 起；以前是单局龙蛆分） */
   avgScore: number | null
 }
 

@@ -92,7 +92,7 @@ export class Tracker {
     const withRows = rows.filter((r) => r.same_team === 1)
     const vsRows = rows.filter((r) => r.same_team === 0)
     const score = this.db.get<{ avg: number | null }>(
-      'SELECT AVG(score) AS avg FROM match_player WHERE pid = ? AND score IS NOT NULL',
+      'SELECT AVG(rating) AS avg FROM match_player WHERE pid = ? AND rating IS NOT NULL',
       [pid]
     )
     let names: string[] = []
@@ -115,7 +115,7 @@ export class Tracker {
       lastSeen: p?.last_seen ?? null,
       names,
       banned: !!p?.banned,
-      avgScore: score?.avg != null ? Math.round(score.avg * 10) / 10 : null
+      avgScore: score?.avg != null ? Math.round(score.avg * 100) / 100 : null
     }
   }
 

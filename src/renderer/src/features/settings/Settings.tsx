@@ -175,7 +175,7 @@ export default function Settings(): React.JSX.Element {
             checked={config.sampleFullMatches !== false}
             onChange={(v) => void patch({ sampleFullMatches: v })}
             label="查询时补拉每人最近 3 局的单局数据"
-            hint="龙蛆分 3.0 用完整数据计算这几局并得到风格档案；每局最多多约 30 次请求"
+            hint="让这几局的 Rating 按完整数据算；每局最多多约 30 次请求"
           />
           <Switch
             checked={!!config.banCheckOnStart}

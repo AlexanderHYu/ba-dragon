@@ -4,8 +4,9 @@
 import { useEffect, useState } from 'react'
 import { IconAlertTriangle, IconCopy, IconExternalLink, IconRefresh } from '@tabler/icons-react'
 import type { Bond, PlayerCard } from '@shared/ipc'
-import { MODEL, to10, markOfRating, type DragonRow, type StyleKey } from '@shared/dragon'
-import { STYLE_NAME, fmtRating } from '../../components/rating'
+import { MODEL, to10, type DragonRow, type StyleKey } from '@shared/dragon'
+import { DRAGON_HINT, RATING_HINT, STYLE_NAME, fmtRating, ratingColor } from '../../components/rating'
+import Hint from '../../components/Hint'
 import { goodBad, scoreColor } from '../../components/scoreColor'
 import Mark from '../../components/Mark'
 import Ico from '../../components/Icon'
@@ -32,20 +33,11 @@ const TIER_LABEL: Record<string, string> = {
   qu: '纯蛆'
 }
 
-/** 分项，固定这个顺序（胜负预期不计分时没有值，不显示） */
-const PARTS: { key: string; name: string }[] = [
-  { key: 'kd', name: '分值 K/D' },
-  { key: 'contrib', name: '摧毁贡献' },
-  { key: 'obj', name: '占点贡献' },
-  { key: 'outcome', name: '胜负预期' }
-]
-
 const num = (n: number | null | undefined): string => (n == null ? '—' : Math.round(n).toLocaleString('zh-CN'))
 /** 1~10 的分数 → 刻度上的位置（%） */
 const posOf = (v: number): number => Math.max(0, Math.min(100, ((v - 1) / 9) * 100))
 const winCls = (v: number | null | undefined): string => goodBad(v, 60, 40)
 const kdCls = (v: number | null | undefined): string => goodBad(v, 1.2, 0.8)
-const partCls = (v: number | null | undefined): string => goodBad(v, 0.62, 0.38)
 
 /**
  * 同分段位置刻度的五段：龙区分是同分段、同角色玩家里的百分位，所以这些人在 1~10 上均匀分布，
@@ -106,47 +98,11 @@ export default function PlayerDetail({
               </span>
             </div>
 
-            {d.v3 && (
-              <div className="pd-v3">
-                <div>
-                  <span>平均 Rating</span>
-                  <b className="mono">{fmtRating(d.v3.avgRating)}</b>
-                  <small>不看 ELO，1.00 是平均</small>
-                </div>
-                <div>
-                  <span>完整数据</span>
-                  <b className="mono">
-                    {d.v3.fullCount} / {d.rows.length}
-                  </b>
-                  <small>其余局按列表数据估算</small>
-                </div>
-                <div>
-                  <span>旧版龙蛆分</span>
-                  <b className="mono">{d.v3.legacy.value.toFixed(1)}</b>
-                  <small>{TIER_LABEL[d.v3.legacy.tier] || d.v3.legacy.tier}</small>
-                </div>
-                <div className="pd-v3-style">
-                  <span>
-                    风格（按完整数据）
-                    <small>
-                      {d.v3.styleSource === 'recent' ? '档案来自最近的完整局' : d.v3.styleSource === 'career' ? '档案来自生涯兵种花费' : '没有兵种数据，按全体平均'}
-                    </small>
-                  </span>
-                  {Object.keys(d.v3.byStyle).length ? (
-                    (Object.entries(d.v3.byStyle) as [StyleKey, { n: number; avg: number }][]).map(([k, v]) => (
-                      <em key={k}>
-                        {STYLE_NAME[k]} <b className="mono">{fmtRating(v.avg)}</b>（{v.n} 局）
-                      </em>
-                    ))
-                  ) : (
-                    <em className="dim">还没有完整数据</em>
-                  )}
-                </div>
-              </div>
-            )}
-
             {/* 同分段位置刻度：五段分档 + 可能范围 + 指针 */}
-            <div className="pd-scale-cap">同分段、同兵种构成的玩家里的位置</div>
+            <div className="pd-scale-cap">
+              龙蛆分在同分段里的位置
+              <Hint text={DRAGON_HINT} />
+            </div>
             <div className="pd-scale" title={'龙蛆分 ' + d.value.toFixed(1) + '，可能范围 ' + d.range[0].toFixed(1) + '~' + d.range[1].toFixed(1)}>
               {BANDS.map((b) => (
                 <i
@@ -171,20 +127,6 @@ export default function PlayerDetail({
               <span style={{ left: '100%' }}>10</span>
             </div>
 
-            <div className="dg-parts">
-              {PARTS.filter(({ key }) => key !== 'outcome' || d.parts[key] != null).map(({ key, name }) => {
-                const v = d.parts[key]
-                return (
-                  <div className="dg-part" key={key}>
-                    <span className="dg-part-name">{name}</span>
-                    <span className="dg-bar" title="50 为同条件玩家的平均水平">
-                      <i style={{ width: (v == null ? 0 : Math.round(v * 100)) + '%' }} />
-                    </span>
-                    <b className={'mono ' + partCls(v)}>{v == null ? '—' : Math.round(v * 100)}</b>
-                  </div>
-                )
-              })}
-            </div>
           </>
         ) : (
           <div className="empty">{card.dragonState === 'loading' ? '计算中…' : '无排位对局，无法计算龙蛆分'}</div>
@@ -210,6 +152,17 @@ export default function PlayerDetail({
               <b>{info.dmr ?? '—'}</b>
               <span>伤害交换比</span>
             </div>
+            {d?.v3 && (
+              <div>
+                <b className="rt" style={{ color: ratingColor(d.v3.avgRating) }}>
+                  {fmtRating(d.v3.avgRating)}
+                </b>
+                <span>
+                  平均 Rating
+                  <Hint text={RATING_HINT + '\n这里是最近 ' + d.rows.length + ' 场的平均'} />
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="empty">{card.infoState === 'loading' ? '查询中…' : card.error || '无档案'}</div>
@@ -271,8 +224,10 @@ export default function PlayerDetail({
                 </b>
               </div>
               <div>
-                <span>他的平均单局分</span>
-                <b>{bond.avgScore ?? '—'}</b>
+                <span>他的平均 Rating</span>
+                <b className="rt" style={{ color: ratingColor(bond.avgScore) }}>
+                  {fmtRating(bond.avgScore)}
+                </b>
               </div>
               <div>
                 <span>首次相遇</span>
@@ -393,13 +348,36 @@ export default function PlayerDetail({
       {d && !!d.rows.length && (
         <div className="card flush pd-rows">
           <h2>
-            最近 {d.rows.length} 场排位<span className="sub">龙蛆分就是用这些局算的</span>
+            最近 {d.rows.length} 场排位
+            {d.v3 && (
+              <span className="sub pd-rt-sub">
+                完整数据 {d.v3.fullCount}/{d.rows.length}
+                {(Object.entries(d.v3.byStyle) as [StyleKey, { n: number; avg: number }][]).map(([k, v]) => (
+                  <span key={k}>
+                    {STYLE_NAME[k]}{' '}
+                    <span className="rt" style={{ color: ratingColor(v.avg) }}>
+                      {fmtRating(v.avg)}
+                    </span>
+                    <small>×{v.n}</small>
+                  </span>
+                ))}
+                <Hint
+                  text={
+                    '有单局数据的局按完整数据算 Rating，其余局按列表数据估算（分数前标 ≈）\n各风格的 Rating 只算有完整数据的局' +
+                    (d.v3.styleSource === 'recent'
+                      ? '\n估算时的兵种构成取最近的完整局'
+                      : d.v3.styleSource === 'career'
+                        ? '\n估算时的兵种构成取生涯兵种花费'
+                        : '\n没有兵种数据，估算时按全体平均构成')
+                  }
+                />
+              </span>
+            )}
           </h2>
           <table className="t dg-rows">
             <thead>
               <tr>
-                <th title="不看 ELO 的单局 Rating；「估」表示没有单局数据，按列表数据估算">Rating</th>
-                <th title="旧版的单局龙蛆分（和同分段比）">旧版</th>
+                <th>Rating</th>
                 <th>结果</th>
                 <th>地图</th>
                 <th>时长</th>
@@ -416,17 +394,13 @@ export default function PlayerDetail({
                 <tr key={r.fid}>
                   <td>
                     {r.rating != null ? (
-                      <span className="pd-score" title={r.style ? STYLE_NAME[r.style] : undefined}>
-                        <Mark tier={markOfRating(r.rating)} />
-                        <span style={{ color: scoreColor(r.rating, markOfRating(r.rating)) }}>{fmtRating(r.rating)}</span>
-                        {!r.full && <small className="faint"> 估</small>}
+                      <span className="rt" style={{ color: ratingColor(r.rating) }} title={r.style ? STYLE_NAME[r.style] : '按列表数据估算'}>
+                        {r.full ? '' : '≈'}
+                        {fmtRating(r.rating)}
                       </span>
                     ) : (
                       <span className="faint">—</span>
                     )}
-                  </td>
-                  <td>
-                    <span className="pd-score dim">{r.score.toFixed(1)}</span>
                   </td>
                   <td>
                     {r.won == null ? (

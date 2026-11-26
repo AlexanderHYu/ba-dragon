@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react'
 import { MODEL } from '@shared/dragon'
 import type { MatchReport } from '@shared/match'
+import Hint from '../../components/Hint'
 
 const W = 720
 const H = 200
@@ -48,7 +49,7 @@ export default function WinProb({ r }: { r: MatchReport }): React.JSX.Element | 
     <div className="card wp-card">
       <h2>
         胜率曲线
-        <span className="sub">只按双方累计的兵力损失和在线人数估计，不看 ELO；战局摆动按这条曲线分给每个人</span>
+        <Hint text={'只按双方累计的兵力损失和在线人数估计，不看 ELO\n每次阵亡造成的胜率变化记给具体的人，这就是 Rating 里的战局摆动\n圆点是胜率变化最大的几次阵亡，颜色是损失方的队伍'} />
       </h2>
       <div className="wp-box">
         <svg

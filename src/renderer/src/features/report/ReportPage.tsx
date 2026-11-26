@@ -5,18 +5,18 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { IconChevronDown, IconChevronRight, IconCopy, IconExternalLink, IconPlayerPlay, IconRefresh, IconUserSearch } from '@tabler/icons-react'
 import type { ReplayItem } from '@shared/ipc'
 import { clock, groupLoadouts, type MatchReport, type Moment, type ReportPlayer, type ReportTeam, type ReportUnit } from '@shared/match'
-import Mark from '../../components/Mark'
 import ContextMenu, { type MenuState } from '../../components/ContextMenu'
 import Flag from '../../components/Flag'
 import PageBar from '../../components/PageBar'
 import Ico from '../../components/Icon'
-import { goodBad, scoreColor } from '../../components/scoreColor'
+import { goodBad } from '../../components/scoreColor'
 import { useStore } from '../../store'
 import { TITLE_NAME } from '../../components/titleNames'
 import Player, { type PlayerApi } from '../replay/Player'
 import { KIND, MomentFilter, MomentList, momentsFor } from './Moments'
 import WinProb from './WinProb'
-import { fmtRating, ratingTip } from '../../components/rating'
+import { RATING_HINT, fmtRating, ratingColor, ratingTip } from '../../components/rating'
+import Hint from '../../components/Hint'
 import './report.css'
 
 /** 兵种颜色：避开蓝、红、金（那三种分别是 A 队、B 队、龙） */
@@ -294,7 +294,7 @@ function FaceOff({ r }: { r: MatchReport }): React.JSX.Element {
   const side = (T: ReportTeam): React.JSX.Element => {
     const s = avgRating(r, T.team)
     const kv: [string, React.ReactNode][] = [
-      ['平均 Rating', fmtRating(s)],
+      ['平均 Rating', <span key="r" className="rt" style={{ color: ratingColor(s) }}>{fmtRating(s)}</span>],
       ['平均 ELO', T.avgElo ?? '—'],
       ['ELO 变化', T.eloDelta == null ? '—' : <span className={signCls(T.eloDelta)}>{signed(T.eloDelta, String)}</span>],
       ['摧毁', num(T.D)]
@@ -393,6 +393,11 @@ function Overview({
       <div className="card mo-card">
         <h2>
           关键时刻
+          <Hint
+            text={
+              '出兵、阵亡时间是精确的；击杀没有时间，只能推断到这个单位的存活时间段里，所以只标存活不超过 2 分钟的单位。\n「同时段」「之后」只说明时间重叠或前后相邻，不代表一定是他打掉的。'
+            }
+          />
           <span className="sub">
             {focusName ? focusName + ' 的高光、犯罪和侦察' : '全场最值得看的几条'}；点一条跳到时间线
           </span>
@@ -403,10 +408,6 @@ function Overview({
           onPick={onPick}
           empty={focusName ? focusName + ' 这一局没有特别突出的时刻。' : '这一局没有特别突出的时刻。'}
         />
-        <div className="mo-note">
-          出兵、阵亡时间是精确的；击杀没有时间，只能推断到这个单位的存活时间段里，所以只标存活不超过 2 分钟的单位。
-          「同时段」「之后」只说明时间重叠或前后相邻，不代表一定是他打掉的。
-        </div>
       </div>
       <div className="cols even">
         <div>
@@ -477,15 +478,13 @@ const PCOLS: [keyof ReportPlayer, string, (p: ReportPlayer) => React.ReactNode, 
     'rating',
     'Rating',
     (p) =>
-      p.ratingMark ? (
-        <span className="rp-dg" title={ratingTip(p)}>
-          <Mark tier={p.ratingMark} />
-          <b style={{ color: scoreColor(p.rating, p.ratingMark) }}>{fmtRating(p.rating)}</b>
+      p.rating != null ? (
+        <span className="rt" style={{ color: ratingColor(p.rating) }} title={ratingTip(p)}>
+          {fmtRating(p.rating)}
         </span>
       ) : (
         '—'
-      ),
-    '本局表现：不看 ELO，和本局兵种构成相同的玩家比，1.00 是平均。前 20% 标龙，后 20% 标蛆。鼠标停在分数上看分项'
+      )
   ],
   [
     'name',
@@ -605,6 +604,7 @@ function Players({ r }: { r: MatchReport }): React.JSX.Element {
           }
         >
           {label}
+          {k === 'rating' && <Hint text={RATING_HINT + '\n鼠标停在分数上看五个分项'} />}
           {sort.key === k ? (sort.dir === -1 ? ' ↓' : ' ↑') : ''}
         </th>
       ))}
@@ -630,7 +630,11 @@ function Players({ r }: { r: MatchReport }): React.JSX.Element {
               <Fac f={T.faction} />
               <Result won={T.won} />
               <span className="grow" />
-              {avgRating(r, t) != null && <span className="sub mono">平均 Rating {fmtRating(avgRating(r, t))}</span>}
+              {avgRating(r, t) != null && (
+                <span className="sub mono">
+                  平均 Rating <span className="rt" style={{ color: ratingColor(avgRating(r, t)) }}>{fmtRating(avgRating(r, t))}</span>
+                </span>
+              )}
             </h2>
             <div className="rp-scroll">
               <table className="t rp-wide rp-ptable">

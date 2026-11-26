@@ -4,13 +4,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { IconChartBar, IconPlayerPlay, IconRefresh, IconSearch } from '@tabler/icons-react'
 import type { ArchiveItem } from '@shared/ipc'
-import { scoreColor } from '../../components/scoreColor'
 import Pager, { pageSlice } from '../../components/Pager'
 import PageBar from '../../components/PageBar'
 import Ico from '../../components/Icon'
-import Mark from '../../components/Mark'
 import { TITLE_NAME, titleCls } from '../../components/titleNames'
 import { useStore } from '../../store'
+import Hint from '../../components/Hint'
+import { RATING_HINT, fmtRating, ratingColor } from '../../components/rating'
 import './archive.css'
 
 const PAGE_SIZE = 30
@@ -174,7 +174,10 @@ export default function Archive({ onOpen }: { onOpen: (fid: string) => void }): 
                 <thead>
                   <tr>
                     <th>胜负</th>
-                    <th>本局</th>
+                    <th>
+                      Rating
+                      <Hint text={RATING_HINT} />
+                    </th>
                     <th>地图</th>
                     <th>模式</th>
                     <th>队伍</th>
@@ -207,11 +210,8 @@ export default function Archive({ onOpen }: { onOpen: (fid: string) => void }): 
                         </td>
                         <td>
                           {m.mine?.rating != null ? (
-                            <span className="ar-score" title={m.mine.score != null ? `旧版龙蛆分 ${m.mine.score.toFixed(1)}` : undefined}>
-                              <Mark tier={m.mine.ratingMark} />
-                              <span style={{ color: scoreColor(m.mine.rating, m.mine.ratingMark) }}>
-                                {m.mine.rating.toFixed(2)}
-                              </span>
+                            <span className="ar-score rt" style={{ color: ratingColor(m.mine.rating) }}>
+                              {fmtRating(m.mine.rating)}
                             </span>
                           ) : (
                             <span className="faint">—</span>
@@ -300,11 +300,11 @@ function Summary({ list }: { list: ArchiveItem[] }): React.JSX.Element | null {
   const eloDelta = rated
     .slice(0, RECENT)
     .reduce((a, m) => a + ((m.mine?.eloAfter as number) - (m.mine?.eloBefore as number)), 0)
-  const marks = { dragon: 0, min: 0, qu: 0 }
+  const marks = { hi: 0, lo: 0 }
   const titles: Record<string, number> = {}
   for (const m of mine) {
-    const k = m.mine?.ratingMark as keyof typeof marks
-    if (k in marks) marks[k]++
+    if (m.mine?.ratingMark === 'dragon') marks.hi++
+    else if (m.mine?.ratingMark === 'qu') marks.lo++
     for (const t of m.mine?.titles || []) titles[t] = (titles[t] || 0) + 1
   }
   const topTitles = Object.entries(titles)
@@ -325,8 +325,7 @@ function Summary({ list }: { list: ArchiveItem[] }): React.JSX.Element | null {
       </div>
       <div>
         <span>近 {scored.length} 局平均 Rating</span>
-        <b>{avg == null ? '—' : avg.toFixed(2)}</b>
-        <small>不看 ELO，1.00 是平均</small>
+        <b className="rt" style={{ color: ratingColor(avg) }}>{fmtRating(avg)}</b>
       </div>
       <div>
         <span>当前 ELO</span>
@@ -338,14 +337,14 @@ function Summary({ list }: { list: ArchiveItem[] }): React.JSX.Element | null {
         )}
       </div>
       <div>
-        <span>本局标记</span>
+        <span>
+          Rating 高 / 低
+          <Hint text={'绿色：全体单局前 20%' + '\n' + '红色：全体单局后 20%'} />
+        </span>
         <div className="ar-marks">
-          <Mark tier="dragon" />
-          <em>{marks.dragon}</em>
-          <Mark tier="min" />
-          <em>{marks.min}</em>
-          <Mark tier="qu" />
-          <em>{marks.qu}</em>
+          <b className="rt" style={{ color: 'var(--rt-hi)' }}>{marks.hi}</b>
+          <em>/</em>
+          <b className="rt" style={{ color: 'var(--rt-lo)' }}>{marks.lo}</b>
         </div>
       </div>
       <div>

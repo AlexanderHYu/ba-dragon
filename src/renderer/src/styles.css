@@ -60,6 +60,10 @@
   --r-heli: #c08bb0;
   --r-jet: #9aa3ad;
 
+  /* 单局 Rating：高绿、低红（龙蛆分用金 / 白，两者分开） */
+  --rt-hi: #6cc070;
+  --rt-lo: #ef5f5f;
+
   --video-bg: #050605;
   color-scheme: dark;
 }
@@ -114,6 +118,9 @@
   --r-aa: #7262a6;
   --r-heli: #a76c97;
   --r-jet: #7f8994;
+
+  --rt-hi: #2e7d32;
+  --rt-lo: #c62828;
 
   --video-bg: #0b0c0b;
   color-scheme: light;
@@ -1312,4 +1319,52 @@ pre.log {
 }
 .ctx-item.danger:hover:not(:disabled) {
   color: var(--err);
+}
+
+/* ---------- 问号提示（components/Hint.tsx） ---------- */
+.hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  border: 1px solid var(--line-hi);
+  border-radius: 50%;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1;
+  vertical-align: 1px;
+  cursor: help;
+  flex: none;
+}
+.hint:hover,
+.hint:focus {
+  color: var(--text-hi);
+  border-color: var(--dim);
+  outline: none;
+}
+.hint-pop {
+  position: fixed;
+  z-index: 1000;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 300px;
+  padding: 6px 9px;
+  background: var(--bg-3);
+  border: 1px solid var(--line-hi);
+  color: var(--text-hi);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: left;
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+/* 单局 Rating 的数字 */
+.rt {
+  font-family: var(--mono, monospace);
+  font-weight: 600;
 }
