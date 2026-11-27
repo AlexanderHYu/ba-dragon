@@ -1,6 +1,8 @@
 // 配装计算器：选攻击单位、目标、距离，剩下的自己算——
 // 哪件武器会用哪种弹、打不打得中、穿不穿得动、几发几秒打死、溅射能盖多远。
 import { useEffect, useMemo, useState } from 'react'
+import { IconArrowsExchange } from '@tabler/icons-react'
+import Ico from '../../components/Icon'
 import { COMBAT, type CombatData } from '@shared/game/combat'
 import {
   CLASS_NAME,
@@ -146,6 +148,11 @@ export default function Calculator(): React.JSX.Element {
   /** 只算开关打开的那些武器 */
   const onList = useMemo(() => list.filter((e, i) => !off.has(keyOf(e, i))), [list, off])
   const total = useMemo(() => totalDps(onList), [onList])
+  /** 攻击方和目标互换（连同配装）；射手状态、干扰弹这些按位置的设置留着不动 */
+  const swap = (): void => {
+    setAttacker(target)
+    setTarget(attacker)
+  }
 
   return (
     <div className="calc">
@@ -153,6 +160,11 @@ export default function Calculator(): React.JSX.Element {
         <h2>
           攻击方与目标
           <span className="dim">基于游戏本体算法{data.meta?.updatedAt ? ' · 数据 ' + data.meta.updatedAt : ''}</span>
+          <span className="grow" />
+          <button onClick={swap} title="攻击方和目标互换，配装一起换">
+            <Ico i={IconArrowsExchange} />
+            调换攻防
+          </button>
         </h2>
 
         <div className="calc-pickers">
