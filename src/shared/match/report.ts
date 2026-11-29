@@ -87,7 +87,7 @@ export interface ReportPlayer {
   eloAfter: number | null
   score: number | null
   mark: Mark | null
-  /** 3.0：单局 Rating（不看 ELO）、百分位、龙 / 蛆 / 泯、各分项标准分和原始值、本局风格 */
+  /** BA rating：单局 Rating（不看 ELO）、百分位、龙 / 蛆 / 泯、各分项标准分和原始值、本局风格 */
   rating: number | null
   ratingPct: number | null
   ratingMark: Mark | null
@@ -199,7 +199,7 @@ export interface MatchReport {
   insights: Insight[]
   /** 关键时刻：高光、犯罪、大量阵亡、侦察（全部；本局要点只挑最重要的几条，见 topMoments） */
   moments: Moment[]
-  /** 3.0：按兵力损失估计的 A 队胜率曲线、摆动最大的几次阵亡；没有单位时间数据时为 null */
+  /** BA rating：按兵力损失估计的 A 队胜率曲线、摆动最大的几次阵亡；没有单位时间数据时为 null */
   winProb: MatchReview['swing']
 }
 

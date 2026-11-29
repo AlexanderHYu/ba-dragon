@@ -282,7 +282,7 @@ const CMP_ROWS: [string, keyof ReportTeam][] = [
   ['缴获敌方补给', 'supplyCaptured']
 ]
 
-/** 一队的平均单局 Rating（3.0），没算出来的人不算 */
+/** 一队的平均单局 Rating（BA rating），没算出来的人不算 */
 function avgRating(r: MatchReport, t: number): number | null {
   const s = r.players.filter((p) => p.team === t && p.rating != null).map((p) => p.rating as number)
   return s.length ? s.reduce((a, b) => a + b, 0) / s.length : null

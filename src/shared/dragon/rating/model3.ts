@@ -1,4 +1,4 @@
-// 龙蛆分 3.0 的参数：单局 Rating（不看 ELO）和玩家龙蛆分（看 ELO）。
+// BA rating 的参数：单局 Rating（不看 ELO）和玩家龙蛆分（看 ELO）。
 // 全部由 scripts/fit-rating3.ts 用真实数据拟合，存在 rating3.json。这里只声明形状。
 // 设计见 docs/superpowers/specs/2026-11-26-rating-3.0-design.md
 import raw from './rating3.json'

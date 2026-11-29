@@ -25,7 +25,7 @@ export const DEFAULTS: Settings = {
   banCheckOnStart: true,
   /** 每小时同步本机最近对局（玩家追踪回填用） */
   matchSyncEnabled: true,
-  /** 查名单时每人补拉最近 3 局的单局数据（龙蛆分 3.0 用完整版 Rating、拿到风格档案） */
+  /** 查名单时每人补拉最近 3 局的单局数据（BA rating 用完整版 Rating、拿到风格档案） */
   sampleFullMatches: true,
   /** 行车记录仪：每局自动录游戏那块屏幕（默认关，开了要选显示器） */
   replayEnabled: false,

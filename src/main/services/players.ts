@@ -179,7 +179,7 @@ export class PlayerService {
   }
 
   /**
-   * 第二轮：龙蛆分 3.0（再 1 次请求；角色构成用第一轮已经缓存的分析）。
+   * 第二轮：BA rating 的龙蛆分（再 1 次请求；角色构成用第一轮已经缓存的分析）。
    * 最近 20 场里本地存着单局数据的（自己的对局、补拉过的）用完整版 Rating，其余用简版。
    */
   async loadDragon(card: PlayerCard, force?: boolean): Promise<PlayerCard> {

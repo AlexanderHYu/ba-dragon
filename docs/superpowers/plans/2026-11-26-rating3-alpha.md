@@ -1,8 +1,8 @@
-# 龙蛆分 3.0 alpha 实施计划
+# BA rating alpha 实施计划
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 做出 2.5.0-alpha.1：单局 Rating（不看 ELO、按本局构成调整、含战局摆动）和龙蛆分 3.0（Rating 减 ELO 预期后卡尔曼汇总），参数用现有数据临时拟合。
+**Goal:** 做出 2.5.0-alpha.1：单局 Rating（不看 ELO、按本局构成调整、含战局摆动）和龙蛆分（Rating 减 ELO 预期后卡尔曼汇总），参数用现有数据临时拟合。
 
 **Architecture:** 纯逻辑放 `src/shared/dragon/rating/`，参数在 `rating3.json`，由 `scripts/fit-rating3.ts` 用同一套函数拟合。主进程在入库和玩家卡片时调用，补拉的单局存进新表 `sample_match`。界面在复盘页、对局档案、玩家卡片显示新分数，alpha 期间并排显示旧版龙蛆分。
 
@@ -73,7 +73,7 @@
 - [ ] 测试：`average-ish player rates near 1.00`（x 等于 μ 时 Rating = 1 + scale·(0 − center)）；`missing swing renormalises weights`；`styleOf picks air before arty before front`；`marks follow thresholds`。
 - [ ] 实现并通过测试，提交。
 
-### Task 4: 简版和龙蛆分 3.0
+### Task 4: 简版和龙蛆分
 
 **Files:**
 - Create: `src/shared/dragon/rating/simple.ts`、`dragon3.ts`、`dragon3.test.ts`；Modify: `src/shared/dragon/index.ts`（导出）、`src/shared/dragon/score.ts`（`DragonRow`、`DragonScore` 加可选字段）
@@ -113,7 +113,7 @@
 
 **Files:**
 - Create: `src/renderer/src/features/report/WinProb.tsx`
-- Modify: `ReportPage.tsx`（Rating、分项、风格、胜率曲线）、`Archive.tsx`（本人 Rating）、`PlayerRow.tsx`、`PlayerDetail.tsx`（龙蛆分 3.0、平均 Rating、完整数据局数、各风格、旧版）、`Settings.tsx`（补拉开关）
+- Modify: `ReportPage.tsx`（Rating、分项、风格、胜率曲线）、`Archive.tsx`（本人 Rating）、`PlayerRow.tsx`、`PlayerDetail.tsx`（BA rating、平均 Rating、完整数据局数、各风格、旧版）、`Settings.tsx`（补拉开关）
 
 - [ ] `npm run typecheck`、`npm run smoke` 通过，提交。
 

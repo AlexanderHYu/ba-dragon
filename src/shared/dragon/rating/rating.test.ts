@@ -76,7 +76,7 @@ function entry(fid: number, win: boolean, withUnits: boolean): { e: MatchEntry; 
   return { e: { matchId: String(fid), data: mi }, mi }
 }
 
-describe('龙蛆分 3.0', () => {
+describe('BA rating', () => {
   it('没有排位局时返回 noRated', () => {
     expect(computeDragon3({ stbid: 'me', matches: [] })).toEqual({ error: 'noRated', stbid: 'me' })
   })

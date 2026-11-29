@@ -1,4 +1,4 @@
-// 复盘页：按兵力损失估计的 A 队胜率曲线（龙蛆分 3.0 的战局摆动就是按这条曲线分的）
+// 复盘页：按兵力损失估计的 A 队胜率曲线（BA rating 的战局摆动就是按这条曲线分的）
 import { useRef, useState } from 'react'
 import { MODEL } from '@shared/dragon'
 import type { MatchReport } from '@shared/match'

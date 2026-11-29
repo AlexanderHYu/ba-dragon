@@ -61,7 +61,7 @@ describe.runIf(ready)('和 4.0.x 老版对拍', () => {
 
   // v1.0.8 起故意和老版分开：K/D 按兵种加权（关掉 trade 就对得上）、称号阈值重新校准且每人最多两个。
   // 所以这里关掉加权、去掉称号再比，称号只比原始指标（最后一条）
-  // 2.5 起加了 3.0 的 Rating 和战局摆动，老版没有，也不参与比较
+  // 2.5 起加了 BA rating 的 Rating 和战局摆动，老版没有，也不参与比较
   const NEW_KEYS = new Set(['titles', 'rating', 'ratingPct', 'ratingMark', 'ratingZ', 'ratingRaw', 'style', 'swing'])
   const noTitles = (v: unknown): unknown =>
     JSON.parse(JSON.stringify(v, (k, x) => (NEW_KEYS.has(k) ? undefined : x)))

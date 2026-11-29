@@ -405,7 +405,7 @@ export interface DragonRow extends Omit<MatchFeatures, 'x' | 'S' | 'E' | 'eloN' 
   score: number
   mark: Mark
   map?: string
-  /** 3.0：这一局的 Rating；full = 用完整单局数据算的（否则是简版估计） */
+  /** BA rating：这一局的 Rating；full = 用完整单局数据算的（否则是简版估计） */
   rating?: number
   full?: boolean
   style?: StyleKey | null
@@ -430,7 +430,7 @@ export interface DragonScore {
   }
   reasons: DragonReason[]
   rows: DragonRow[]
-  /** 3.0 的附加信息（computeDragon3 才有） */
+  /** BA rating 的附加信息（computeDragon3 才有） */
   v3?: import('./rating/dragon3').Dragon3Extra
   error?: undefined
 }
@@ -560,11 +560,11 @@ export interface ReviewPlayer {
   kd: number
   contrib: number | null
   obj: number | null
-  /** 3.0：单局 Rating（不看 ELO，按本局兵种构成调整），1.00 = 平均 */
+  /** BA rating：单局 Rating（不看 ELO，按本局兵种构成调整），1.00 = 平均 */
   rating: number
   /** Rating 在全体单局里的百分位 0~1 */
   ratingPct: number
-  /** 3.0 的龙 / 蛆 / 泯（按 Rating） */
+  /** BA rating 的龙 / 蛆 / 泯（按 Rating） */
   ratingMark: Mark
   /** 各分项的标准分（和本局构成相同的人比，0 = 普通） */
   ratingZ: Partial<Record<SubKey, number>>
@@ -577,7 +577,7 @@ export interface MatchReview {
   winnerTeam: number | null
   rated: boolean
   players: ReviewPlayer[]
-  /** 3.0：A 队胜率曲线和摆动最大的几次阵亡；没有单位时间数据时为 null */
+  /** BA rating：A 队胜率曲线和摆动最大的几次阵亡；没有单位时间数据时为 null */
   swing: { start: number; curve: { t: number; p: number }[]; events: SwingEvent[] } | null
 }
 
@@ -625,7 +625,7 @@ export function analyzeMatch(
   if (opts.trade !== false) {
     for (const p of Object.values(mi.Data || {})) trade.set(String(p.Id), tradeMult(p, rolesOf(p), opts.unitMap))
   }
-  // 3.0 Rating：不看 ELO；掉线的人按最后一次出兵估离开时刻
+  // BA rating 的单局 Rating：不看 ELO；掉线的人按最后一次出兵估离开时刻
   const durMin = num(mi.TotalPlayTimeInSec) / 60
   const leaveAt = new Map([...absence].map(([id, a]) => [id, (1 - a) * durMin] as const))
   const rs = rawSubs(mi, { winnerTeam, inactive, leaveAt, trade, unitMap: opts.unitMap })
