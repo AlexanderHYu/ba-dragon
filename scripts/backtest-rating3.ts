@@ -25,7 +25,10 @@ const TEST = process.env.BA_TEST_DIR
 if (!TRAIN || !TEST) throw new Error('要设 BA_TRAIN_DIR 和 BA_TEST_DIR')
 
 const mean = (a: number[]): number => a.reduce((s, x) => s + x, 0) / (a.length || 1)
-const sd = (a: number[]): number => Math.sqrt(mean(a.map((x) => (x - mean(a)) ** 2)))
+const sd = (a: number[]): number => {
+  const m = mean(a) // 先算均值：放进 map 里每个元素重算一次是 O(n²)，24k 局时要跑两小时
+  return Math.sqrt(mean(a.map((x) => (x - m) ** 2)))
+}
 const pearson = (x: number[], y: number[]): number => {
   const mx = mean(x), my = mean(y)
   let a = 0, b = 0, c = 0
