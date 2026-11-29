@@ -75,7 +75,10 @@ export async function run(win: BrowserWindow): Promise<void> {
         empty: document.querySelector('.empty')?.textContent?.trim() || ''
       }
     })()`)
-    out.config = await win.webContents.executeJavaScript('window.BA.getConfig()')
+    // 游戏密钥不能出现在输出里（会进终端、日志和 BA_SMOKE_OUT 文件），只报有没有设
+    const cfg = (await win.webContents.executeJavaScript('window.BA.getConfig()')) as Record<string, unknown>
+    if (cfg && 'gameKey' in cfg) cfg.gameKey = cfg.gameKey ? '<已设置>' : ''
+    out.config = cfg
     out.session = await win.webContents.executeJavaScript(
       'window.BA.getSession().then(s => ({ listening: s.watcher.listening, file: !!s.watcher.file }))'
     )
