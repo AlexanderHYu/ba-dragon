@@ -81,6 +81,12 @@ try {
       const actual = await sha256(zip)
       if (actual !== expected) throw new Error('SHA256 不匹配：期望 ' + expected + '，实际 ' + actual)
       console.log('校验通过，解压…')
+      // 不把 PSModulePath 传给 Windows PowerShell 5.1：在 PowerShell 7 里运行时（GitHub Actions 的默认 shell），
+      // 继承来的模块路径会让 5.1 加载 PowerShell 7 的 Microsoft.PowerShell.Archive，
+      // 它调用的 ExtractToDirectory 重载在 .NET Framework 里没有，Expand-Archive 直接失败（2026-11-29 打 v2.5.0 时遇到）。
+      // 去掉后 5.1 用自己默认的模块路径。
+      const env = { ...process.env, FF_ZIP: zip, FF_DIR: join(tmp, 'x') }
+      for (const k of Object.keys(env)) if (k.toLowerCase() === 'psmodulepath') delete env[k]
       execFileSync(
         'powershell.exe',
         [
@@ -89,7 +95,7 @@ try {
           '-Command',
           'Expand-Archive -LiteralPath $env:FF_ZIP -DestinationPath $env:FF_DIR -Force'
         ],
-        { stdio: 'inherit', env: { ...process.env, FF_ZIP: zip, FF_DIR: join(tmp, 'x') } }
+        { stdio: 'inherit', env }
       )
       const root = readdirSync(join(tmp, 'x'))
         .map((d) => join(tmp, 'x', d))
