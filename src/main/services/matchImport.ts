@@ -67,9 +67,10 @@ function ingest(s: ImportDeps, fid: string, mi: MatchInfo, localIds: string[], t
  * 1 → 2：K/D 按兵种加权、称号重新校准且每人最多两个（v1.0.8）
  * 2 → 3：胜负项不计分，百分位表和卡尔曼参数重新拟合（v1.0.9）
  * 3 → 4：胜负项权重改为 0.5（v1.0.10）
- * 5 → 6：龙蛆分 3.0，每人加单局 Rating 和按 Rating 判的龙 / 蛆 / 泯（2.5.0）
+ * 5 → 6：BA rating，每人加单局 Rating 和按 Rating 判的龙 / 蛆 / 泯（2.5.0-alpha.1）
+ * 6 → 7：BA rating 的参数改用 11-21～11-27 的 2.5 万局排位重拟（2.5.0）
  */
-export const SCORE_VERSION = '6'
+export const SCORE_VERSION = '7'
 export function rescoreStored(s: ImportDeps, localIds: string[]): number {
   if (s.db.meta('scoreVersion') === SCORE_VERSION) return 0
   const rows = s.db.all<{ fid: string; raw: string }>('SELECT fid, raw FROM match WHERE raw IS NOT NULL')

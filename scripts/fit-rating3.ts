@@ -1,4 +1,4 @@
-// 拟合龙蛆分 3.0 的参数（src/shared/dragon/rating/rating3.json）。
+// 拟合 BA rating 的参数（src/shared/dragon/rating/rating3.json）。
 // 设计见 docs/superpowers/specs/2026-11-26-rating-3.0-design.md 第 4、5 节。
 // 公式全部调用 src/shared 里的函数，保证拟合和软件里算的一样。拿到大数据库后只换输入目录。
 //
@@ -338,7 +338,15 @@ RATING3.meta = {
   rows: rows.length,
   players: seqs.length,
   dirs: DIRS.map((d) => d.replace(/\\/g, '/').split('/').slice(-2).join('/')),
-  note: 'alpha 临时参数：几百局数据（含 1.2.1 之前的 9 月数据），拿到大数据库后重拟'
+  // 说明这组参数用了什么数据（FIT_NOTE 可以覆盖）
+  note:
+    process.env.FIT_NOTE ||
+    (() => {
+      const bj = (t: number): string => new Date((t + 8 * 3600) * 1000).toISOString().slice(0, 10)
+      const starts = full.map((x) => x.mi.StartTime as number)
+      const pd = PLAYER_DIR.replace(/\\/g, '/').split('/').slice(-2).join('/')
+      return `${bj(Math.min(...starts))}～${bj(Math.max(...starts))}（北京时间）的 ${full.length} 局 5v5 排位；卡尔曼和玩家百分位用 ${pd} 的 ${seqs.length} 名随机玩家`
+    })()
 }
 if (WRITE) {
   writeFileSync(join(__dirname, '..', 'src', 'shared', 'dragon', 'rating', 'rating3.json'), JSON.stringify(RATING3) + '\n')
