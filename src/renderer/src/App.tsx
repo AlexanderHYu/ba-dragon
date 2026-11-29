@@ -75,7 +75,7 @@ export default function App(): React.JSX.Element {
           </Simple>
         )}
         {page.name === 'bans' && (
-          <Simple title="封禁追踪" note="只看你遇到过的人">
+          <Simple title="封禁追踪" note="仅限遇到过的玩家">
             <Bans />
           </Simple>
         )}

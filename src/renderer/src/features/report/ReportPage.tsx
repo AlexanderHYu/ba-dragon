@@ -395,7 +395,7 @@ function Overview({
           关键时刻
           <Hint
             text={
-              '出兵、阵亡时间是精确的；击杀没有时间，只能推断到这个单位的存活时间段里，所以只标存活不超过 2 分钟的单位。\n「同时段」「之后」只说明时间重叠或前后相邻，不代表一定是他打掉的。'
+              '出兵、阵亡时间为精确记录；击杀没有时间戳，按单位存活区间推断，因此仅标注存活不超过 2 分钟的单位。\n「同时段」「之后」表示时间重叠或相邻，不等同于确认击杀。'
             }
           />
           <span className="sub">
@@ -604,7 +604,7 @@ function Players({ r }: { r: MatchReport }): React.JSX.Element {
           }
         >
           {label}
-          {k === 'rating' && <Hint text={RATING_HINT + '\n鼠标停在分数上看五个分项'} />}
+          {k === 'rating' && <Hint text={RATING_HINT + '\n悬停分数可查看五个分项。'} />}
           {sort.key === k ? (sort.dir === -1 ? ' ↓' : ' ↑') : ''}
         </th>
       ))}

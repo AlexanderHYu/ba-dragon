@@ -159,7 +159,7 @@ export default function PlayerDetail({
                 </b>
                 <span>
                   平均 Rating
-                  <Hint text={RATING_HINT + '\n这里是最近 ' + d.rows.length + ' 场的平均'} />
+                  <Hint text={RATING_HINT + '\n此处为最近 ' + d.rows.length + ' 场的平均值。'} />
                 </span>
               </div>
             )}

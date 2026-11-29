@@ -85,7 +85,7 @@ export default function PlayerRow({
         style={{ color: scoreColor(score, d?.tier) }}
         title={
           d?.v3
-            ? `龙蛆分 ${d.value.toFixed(1)}：在同分段里算不算强\n最近 ${d.rows.length} 场平均 Rating ${d.v3.avgRating.toFixed(2)}`
+            ? `龙蛆分 ${d.value.toFixed(1)}：所处分段内的相对水平\n最近 ${d.rows.length} 场平均 Rating ${d.v3.avgRating.toFixed(2)}`
             : undefined
         }
       >

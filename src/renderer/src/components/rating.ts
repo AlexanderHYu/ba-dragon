@@ -30,8 +30,8 @@ export function ratingColor(v: number | null | undefined): string {
 
 /** 问号浮窗里的说明 */
 export const RATING_HINT =
-  'Rating：这一局打得怎么样\n不看 ELO，只和本局兵种构成相同的玩家比\n1.00 是平均，绿色是全体前 20%，红色是后 20%'
-export const DRAGON_HINT = '龙蛆分：这个人在他的分段里算不算强\n最近 20 场的 Rating 和同分段的预期比，1～10 分'
+  'Rating：单局表现评分，按本局兵种构成标准化，不含 ELO 修正。\n1.00 为平均水平；绿色为前 20%，红色为后 20%。'
+export const DRAGON_HINT = '龙蛆分：玩家在所处分段内的相对水平，1～10。\n依据最近 20 场 Rating 相对分段预期的偏差计算，近期权重更高。'
 
 const sgn = (v: number, d = 1): string => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d)
 
@@ -45,7 +45,7 @@ export function ratingTip(p: {
 }): string {
   if (p.rating == null) return ''
   const lines = [`Rating ${fmtRating(p.rating)}` + (p.ratingPct != null ? `（全体单局前 ${Math.max(1, Math.round((1 - p.ratingPct) * 100))}%）` : '')]
-  lines.push('本局风格：' + (p.style ? STYLE_NAME[p.style] : '没有单位数据'))
+  lines.push('本局风格：' + (p.style ? STYLE_NAME[p.style] : '无单位数据'))
   const z = p.ratingZ || {}
   for (const k of ['swing', 'des', 'dmg', 'save', 'eff'] as SubKey[]) {
     if (z[k] == null) continue
@@ -54,6 +54,6 @@ export function ratingTip(p: {
     if (k === 'eff' && p.ratingRaw?.effRate != null) extra = `（${Math.round(p.ratingRaw.effRate * 100)}%）`
     lines.push(`${SUB_NAME[k]} ${sgn(z[k] as number)}${extra}`)
   }
-  if (Object.keys(z).length) lines.push('分项是和同打法的人比，0 是普通，±1 是高 / 低一个标准差')
+  if (Object.keys(z).length) lines.push('分项为相对同兵种构成玩家的标准分，0 为平均，±1 为一个标准差。')
   return lines.join('\n')
 }
