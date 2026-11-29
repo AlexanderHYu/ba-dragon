@@ -16,6 +16,7 @@ import Player, { type PlayerApi } from '../replay/Player'
 import { KIND, MomentFilter, MomentList, momentsFor } from './Moments'
 import WinProb from './WinProb'
 import { RATING_HINT, fmtRating, ratingColor, ratingTip } from '../../components/rating'
+import RatingTag from '../../components/RatingTag'
 import Hint from '../../components/Hint'
 import './report.css'
 
@@ -481,6 +482,7 @@ const PCOLS: [keyof ReportPlayer, string, (p: ReportPlayer) => React.ReactNode, 
       p.rating != null ? (
         <span className="rt" style={{ color: ratingColor(p.rating) }} title={ratingTip(p)}>
           {fmtRating(p.rating)}
+          <RatingTag v={p.rating} />
         </span>
       ) : (
         '—'

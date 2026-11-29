@@ -1369,3 +1369,9 @@ pre.log {
   font-family: var(--mono, monospace);
   font-weight: 700;
 }
+/* 单局 Rating 后面的「龙」「蛆」：跟随数字的绿 / 红，比数字小一号 */
+.rt-tag {
+  margin-left: 0.3em;
+  font-family: inherit;
+  font-size: 0.85em;
+}

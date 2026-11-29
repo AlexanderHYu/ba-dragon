@@ -11,6 +11,7 @@ import { TITLE_NAME, titleCls } from '../../components/titleNames'
 import { useStore } from '../../store'
 import Hint from '../../components/Hint'
 import { RATING_HINT, fmtRating, ratingColor } from '../../components/rating'
+import RatingTag from '../../components/RatingTag'
 import './archive.css'
 
 const PAGE_SIZE = 30
@@ -212,6 +213,7 @@ export default function Archive({ onOpen }: { onOpen: (fid: string) => void }): 
                           {m.mine?.rating != null ? (
                             <span className="ar-score rt" style={{ color: ratingColor(m.mine.rating) }}>
                               {fmtRating(m.mine.rating)}
+                              <RatingTag v={m.mine.rating} />
                             </span>
                           ) : (
                             <span className="faint">—</span>
@@ -338,8 +340,8 @@ function Summary({ list }: { list: ArchiveItem[] }): React.JSX.Element | null {
       </div>
       <div>
         <span>
-          Rating 高 / 低
-          <Hint text={'绿色：全体单局前 20%' + '\n' + '红色：全体单局后 20%'} />
+          单局龙 / 蛆
+          <Hint text={'龙：Rating 位于全体单局前 20%' + '\n' + '蛆：Rating 位于全体单局后 20%'} />
         </span>
         <div className="ar-marks">
           <b className="rt" style={{ color: 'var(--rt-hi)' }}>{marks.hi}</b>

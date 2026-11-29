@@ -6,6 +6,7 @@ import { IconAlertTriangle, IconCopy, IconExternalLink, IconRefresh } from '@tab
 import type { Bond, PlayerCard } from '@shared/ipc'
 import { MODEL, to10, type DragonRow, type StyleKey } from '@shared/dragon'
 import { DRAGON_HINT, RATING_HINT, STYLE_NAME, fmtRating, ratingColor } from '../../components/rating'
+import RatingTag from '../../components/RatingTag'
 import Hint from '../../components/Hint'
 import { goodBad, scoreColor } from '../../components/scoreColor'
 import Mark from '../../components/Mark'
@@ -397,6 +398,7 @@ export default function PlayerDetail({
                       <span className="rt" style={{ color: ratingColor(r.rating) }} title={r.style ? STYLE_NAME[r.style] : '按列表数据估算'}>
                         {r.full ? '' : '≈'}
                         {fmtRating(r.rating)}
+                        <RatingTag v={r.rating} />
                       </span>
                     ) : (
                       <span className="faint">—</span>
