@@ -13,10 +13,23 @@ export const STYLE_KEYS = ['front', 'air', 'arty', 'mixed'] as const
 export type StyleKey = (typeof STYLE_KEYS)[number]
 
 export interface Rating3Model {
-  /** 胜率模型：logit P_A = bL[段] · 损失差(千分) + bN · 在线人数差；edges 是分段的起始分钟 */
-  winProb: { edges: number[]; bL: number[]; bN: number }
-  /** 各分项按兵种的均值和离散度（用未加权的数据拟合） */
-  subs: Record<SubKey, { mu: RoleShare; sigma: RoleShare }>
+  /**
+   * 胜率模型：logit P_A = bL[段] · 损失差(千分) + bN · 在线人数差；edges 是分段的起始分钟。
+   * 知道两队阵营时（见 faction.ts）用下面几项，缺省时等于上式：
+   *   损失按损失方阵营取系数 bLF[阵营][段]；加阵营项 s · fac[段]、地图 A 方项 side[地图]、地图阵营项 s · mapFac[地图]，
+   *   s 是从 A 队看的阵营符号（A 俄 B 美为 +1，A 美 B 俄为 −1，内战为 0）
+   */
+  winProb: {
+    edges: number[]
+    bL: number[]
+    bN: number
+    bLF?: Record<string, number[]>
+    fac?: number[]
+    side?: Record<string, number>
+    mapFac?: Record<string, number>
+  }
+  /** 各分项按兵种的均值和离散度（用未加权的数据拟合）；fac 是美俄对局里俄方的均值偏移（美方取反） */
+  subs: Record<SubKey, { mu: RoleShare; sigma: RoleShare; fac?: number }>
   weights: Record<SubKey, number>
   /** Rating = 1 + scale · (c − center) */
   center: number

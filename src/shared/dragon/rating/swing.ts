@@ -3,12 +3,13 @@
 //   掉线：离开时人数变化造成的胜率下降，记给掉线的人
 //   剩余（终局结果 − 已经分掉的部分，主要来自占点、比分和时间段之间的变化）：
 //     胜方 2 份按正摆动、1 份按占点、1 份按终局存活兵力；负方在线的人平分
-// 一队所有人的摆动之和 = 实际结果 − 开局胜率（人数相同时就是 S − 0.5），两队互为相反数。
+// 一队所有人的摆动之和 = 实际结果 − 开局胜率，两队互为相反数。开局胜率含地图 A / B 方和阵营的结构性差异，
+// 占优的一方赢了记的少、输了扣的多；没有这些项时就是 S − 0.5。
 import { num, type MatchInfo, type PlayerData } from '../../types/batrace'
 import { MODEL } from '../model'
 import type { UnitMap } from '../roles'
 import { RATING3, type Rating3Model } from './model3'
-import { winProbA } from './winprob'
+import { winCtx, winProbCtx } from './winprob'
 
 export interface SwingEvent {
   /** 开局后的分钟数 */
@@ -74,7 +75,8 @@ export function computeSwing(
   const size = [0, 1].map((t) => all.filter((p) => teamOf(p) === t).length)
   const online = [...size]
   const lost = [0, 0]
-  const P = (t: number): number => winProbA(t, (lost[1] - lost[0]) / 1000, online[0] - online[1], m)
+  const ctx = winCtx(mi)
+  const P = (t: number): number => winProbCtx(t, lost[0], lost[1], online[0] - online[1], ctx, m)
   const p0 = P(0)
   const credit: Record<string, number> = Object.fromEntries(all.map((p) => [String(p.Id), 0]))
   const teamD = [0, 1].map((t) => all.filter((p) => teamOf(p) === t).reduce((s, p) => s + num(p.DestructionScore), 0))

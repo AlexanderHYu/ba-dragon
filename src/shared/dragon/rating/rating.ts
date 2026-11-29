@@ -1,4 +1,4 @@
-// 单局 Rating（对应 HLTV Rating 3.0）：这一局打得怎么样，不看 ELO。
+// 单局 Rating（对应 HLTV Rating 3.0）：单局表现评分，不含 ELO 修正。
 // 五个分项各自和「本局兵种构成相同的人」比，换成标准分后加权：
 //   战局摆动 30%、摧毁 32%、伤害 10%、保存 18%、有效出兵 10%（摆动以外「输出 : 代价」= 60 : 40）
 // Rating = 1 + scale · (c − center)：全体平均 1.00，单局标准差 0.30。
@@ -7,6 +7,7 @@ import { MODEL, ROLE_KEYS, type RoleKey, type RoleShare } from '../model'
 import type { UnitMap } from '../roles'
 import { RATING3, SUB_KEYS, type Rating3Model, type StyleKey, type SubKey } from './model3'
 import { computeSwing, type SwingResult } from './swing'
+import { factionSign, teamFactions } from './faction'
 
 /** 和 score.ts 的 Mark 相同（这里不 import，免得循环引用） */
 export type RatingMark = 'dragon' | 'qu' | 'min'
@@ -21,6 +22,8 @@ export interface RawSubs {
   /** logit(有效出兵率)；没有单位数据时为 null */
   eff: number | null
   effRate: number | null
+  /** 美俄对局里本人是俄方为 +1、美方为 −1，内战或认不出为 0（分项基准按它加阵营偏移） */
+  fac?: number
 }
 
 const C_SCORE = 200
@@ -86,6 +89,8 @@ export function rawSubs(
   const hasDmg = all.some((p) => p.DamageDealt != null)
   const avgG = avg((p) => num(p.DamageDealt))
   const swing = computeSwing(mi, { winnerTeam: o.winnerTeam, leaveAt: o.leaveAt, unitMap: o.unitMap, model: m })
+  const [fA, fB] = teamFactions(mi)
+  const sA = factionSign(fA, fB)
   const raw: Record<string, RawSubs> = {}
   for (const p of all) {
     const id = String(p.Id)
@@ -96,7 +101,8 @@ export function rawSubs(
       dmg: hasDmg ? Math.log2((num(p.DamageDealt) + C_DMG) / (avgG + C_DMG)) : null,
       save: -Math.log2((num(p.LossesScore) * tm(p).l + C_SCORE) / (avgL + C_SCORE)),
       eff: effRate == null ? null : logit(effRate),
-      effRate
+      effRate,
+      fac: teamOf(p) === 0 ? sA : -sA
     }
   }
   return { raw, swing }
@@ -119,8 +125,11 @@ export function pctIn(v: number, q: number[]): number {
   return (lo + (span > 0 ? (v - q[lo]) / span : 0.5)) / n
 }
 
-/** 分项标准分：和本局兵种构成相同的人比 */
-export function subZ(key: SubKey, x: number, roles: RoleShare, m: Rating3Model = RATING3): number {
+/**
+ * 分项标准分：以本局兵种构成为基准；美俄对局再按阵营偏移基准。
+ * @param fac 美俄对局里本人是俄方为 +1、美方为 −1，其余为 0
+ */
+export function subZ(key: SubKey, x: number, roles: RoleShare, m: Rating3Model = RATING3, fac = 0): number {
   const s = m.subs[key]
   let mu = 0
   let v = 0
@@ -135,6 +144,7 @@ export function subZ(key: SubKey, x: number, roles: RoleShare, m: Rating3Model =
     mu /= w
     v /= w
   }
+  mu += (s.fac ?? 0) * fac
   return (x - mu) / Math.sqrt(v > 0 ? v : 1)
 }
 
@@ -152,7 +162,7 @@ export function rateFromRaw(
     wAll += m.weights[k]
     const v = x[k]
     if (v == null || !Number.isFinite(v)) continue
-    z[k] = subZ(k, v, roles, m)
+    z[k] = subZ(k, v, roles, m, x.fac ?? 0)
     c += m.weights[k] * (z[k] as number)
     wHave += m.weights[k]
   }

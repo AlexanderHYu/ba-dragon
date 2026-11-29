@@ -54,7 +54,7 @@ export default function WinProb({ r }: { r: MatchReport }): React.JSX.Element | 
     <div className="card wp-card">
       <h2>
         胜率曲线
-        <Hint text={'只按双方累计的兵力损失和在线人数估计，不看 ELO\n每次阵亡造成的胜率变化记给具体的人，这就是 Rating 里的战局摆动\n圆点是胜率变化最大的几次阵亡，颜色是损失方的队伍'} />
+        <Hint text={'实时胜率，依据双方累计兵力损失、在场人数、地图 A / B 方和阵营估算。\n每次阵亡引起的胜率变化计入相关玩家，即 Rating 的「战局摆动」分项。\n圆点标出胜率变化最大的阵亡，颜色对应损失方。'} />
       </h2>
       <div className="wp-box">
         <svg
