@@ -3,15 +3,15 @@
 //
 //   node scripts/export-s3-fights.mjs <开始 ISO> <结束 ISO> [输出目录]
 //   例：node scripts/export-s3-fights.mjs 2026-11-20T16:00:00Z 2026-11-27T16:00:00Z
-// 环境变量：BA_DATA_DIR（采集目录，默认 F:/ba-dragon-data/s3-2026-11-28）
-// 输出目录别放在 F 盘这种大簇的 exFAT 上（一个文件至少占 512 KB），放 C 盘（NTFS，4 KB 簇）之类的地方，用完可删。
+// 环境变量：BA_DATA_DIR（采集目录，默认 H:/github/ba-dragon-data/s3-2026-11-28）
+// 输出目录别放在大簇的 exFAT 盘上（F 盘一个文件至少占 512 KB、H 盘 128 KB），放 C 盘（NTFS，4 KB 簇）之类的地方，用完可删。
 // 之后：BA_DATA_DIRS=<输出目录> BA_PLAYER_DIR=H:/github/ba-dragon-data/2026-11-11 npx vite-node -c vitest.config.ts scripts/fit-rating3.ts
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { readPack } from './pack-s3-fights.mjs'
 
-const DIR = process.env.BA_DATA_DIR || 'F:/ba-dragon-data/s3-2026-11-28'
+const DIR = process.env.BA_DATA_DIR || 'H:/github/ba-dragon-data/s3-2026-11-28'
 const [from, to, outArg] = process.argv.slice(2)
 const T0 = Date.parse(from) / 1000
 const T1 = Date.parse(to) / 1000

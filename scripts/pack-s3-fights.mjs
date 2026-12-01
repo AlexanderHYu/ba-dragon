@@ -1,10 +1,10 @@
-// 把 collect-s3-fights.mjs 存的零散原始文件按「号/1000」打包，省 exFAT 大簇的空间（F 盘一个小文件至少占 512 KB）。
+// 把 collect-s3-fights.mjs 存的零散原始文件按「号/1000」打包，省 exFAT 大簇的空间（exFAT 上一个小文件至少占一个簇：F 盘 512 KB、H 盘 128 KB）。
 // 不发任何网络请求。
 //
 //   node scripts/pack-s3-fights.mjs pack     raw/<桶>/*.json.gz → packs/raw-<桶>.ndjson.gz（写完立刻读回校验）
 //   node scripts/pack-s3-fights.mjs verify   index 里每个 200 的号都要在包里；有零散文件的逐字节比对；fit/ 里的导出文件逐个比对
 //   node scripts/pack-s3-fights.mjs clean    先跑一遍 verify，全部通过才删除已打包的零散文件和 fit/（fit/ 可用 export 脚本重新生成）
-// 环境变量：BA_DATA_DIR（默认 F:/ba-dragon-data/s3-2026-11-28）
+// 环境变量：BA_DATA_DIR（默认 H:/github/ba-dragon-data/s3-2026-11-28）
 //
 // 包的格式：gzip 的 NDJSON，按号排序，每行 {"id":号,"raw":<原始 JSON 原样>}。
 // 原始响应里有换行时（目前没有）改存 {"id":号,"rawText":"<JSON 字符串>"}，同样能逐字节还原。
@@ -14,7 +14,7 @@ import path from 'node:path'
 import zlib from 'node:zlib'
 import crypto from 'node:crypto'
 
-const DIR = process.env.BA_DATA_DIR || 'F:/ba-dragon-data/s3-2026-11-28'
+const DIR = process.env.BA_DATA_DIR || 'H:/github/ba-dragon-data/s3-2026-11-28'
 const RAW = path.join(DIR, 'raw')
 const PACKS = path.join(DIR, 'packs')
 const FIT = path.join(DIR, 'fit')

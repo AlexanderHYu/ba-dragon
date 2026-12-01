@@ -12,7 +12,7 @@
 //   node scripts/collect-s3-fights.mjs locate <ISO 时间> <估计的号> [上限]   找第一个 StartTime ≥ 该时间的号（开始时间随号单调）
 //   node scripts/collect-s3-fights.mjs scan <起号> <止号> [上限]              连续采集 [起号, 止号]
 //   node scripts/collect-s3-fights.mjs stats                                  汇总 index.ndjson
-// 环境变量：BA_DATA_DIR（默认 F:/ba-dragon-data/s3-2026-11-28），GAP_MS，PEAK_UTC（如 16-22），PEAK_GAP_MS
+// 环境变量：BA_DATA_DIR（默认 H:/github/ba-dragon-data/s3-2026-11-28），GAP_MS，PEAK_UTC（如 16-22），PEAK_GAP_MS
 //
 // 存储：raw/<号/1000>/<号>.json.gz 是原始响应（gzip），index.ndjson 每个号一行，log.txt 记开始、停止原因和汇总。
 import fs from 'node:fs'
@@ -22,7 +22,7 @@ import zlib from 'node:zlib'
 const S3 = process.env.S3_BASE || 'https://s3.brokenarrowgame.tech/fights/fight_' // S3_BASE 只给本地测试用
 const TIMEOUT_MS = Number(process.env.TIMEOUT_MS) || 20000
 const RETRY_WAIT_MS = Number(process.env.RETRY_WAIT_MS ?? 30000)
-const DIR = process.env.BA_DATA_DIR || 'F:/ba-dragon-data/s3-2026-11-28'
+const DIR = process.env.BA_DATA_DIR || 'H:/github/ba-dragon-data/s3-2026-11-28'
 const GAP0 = Math.max(250, Number(process.env.GAP_MS) || 1000)
 // 高峰时段（UTC 小时，左闭右开，默认 16-22，即欧洲晚上）用更长的间隔 PEAK_GAP_MS（默认同 GAP_MS）
 const PEAK = (process.env.PEAK_UTC || '16-22').split('-').map(Number).filter(Number.isFinite)
